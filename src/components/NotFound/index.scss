@@ -48,3 +48,30 @@
     }
   }
 }
+
+/* ---------- animated look ---------- */
+.not-found-main-container {
+  background: radial-gradient(circle at 50% 35%, #131e3a 45%, #0b1226);
+  .not-found-sub-container {
+    .not-found-image {
+      animation: zoomIn 0.8s $ease_out both, floatSlow 4.5s ease-in-out 1s infinite;
+      border-radius: 20px;
+    }
+    h1 {
+      animation: fadeInUp 0.6s $ease_out 0.3s both;
+    }
+    .not-found-description {
+      color: #f3d98b;
+      animation: fadeInUp 0.6s $ease_out 0.45s both;
+    }
+    a {
+      display: inline-block;
+      animation: fadeInUp 0.6s $ease_out 0.6s both;
+    }
+    .not-found-go-home-button {
+      font-weight: 700;
+      animation: pulseGlow 2.2s ease-in-out 1.4s infinite;
+      @include gradient-button;
+    }
+  }
+}

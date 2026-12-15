@@ -4,6 +4,8 @@ import Cookies from "js-cookie";
 import { GoEye, GoEyeClosed } from "react-icons/go";
 
 import "./index.scss";
+import { API_URL } from "../../config";
+import GoogleSignIn from "../GoogleSignIn";
 
 function Login(props) {
   const [username, setUsername] = useState("");
@@ -48,7 +50,7 @@ function Login(props) {
         password,
       };
 
-      const url = "https://spicy-carvings-backend.onrender.com/login";
+      const url = `${API_URL}/login`;
 
       const options = {
         method: "POST",
@@ -151,6 +153,7 @@ function Login(props) {
             </Link>
           </p>
         </form>
+        <GoogleSignIn text="signin_with" />
       </div>
     </section>
   );

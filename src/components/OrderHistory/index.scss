@@ -3,6 +3,90 @@
 .order-history-main-container {
   padding: 30px 20px 0 20px;
   font-family: $primary_font;
+  .order-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 40px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .order-card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    .order-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      column-gap: 20px;
+      .order-number {
+        font-size: 20px;
+        color: $logo_bg_color;
+        margin: 0;
+      }
+      .order-date {
+        color: #666;
+        margin: 4px 0;
+      }
+    }
+    .order-location {
+      color: #444;
+      margin: 4px 0 10px 0;
+    }
+    .order-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      th,
+      td {
+        text-align: left;
+        padding: 8px 6px;
+        border-bottom: 1px solid #eee;
+      }
+      th {
+        background-color: $logo_bg_color;
+        color: #fff;
+        font-weight: 600;
+      }
+      .order-item-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        p {
+          margin: 0;
+        }
+      }
+      .order-food-label-img {
+        width: 18px;
+      }
+    }
+    .order-card-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      p {
+        margin: 0;
+      }
+      .order-total {
+        font-weight: 700;
+        color: $spicy_color;
+      }
+    }
+  }
+  @media all and (max-width: 499px) {
+    .order-card {
+      padding: 12px;
+      .order-items-table {
+        font-size: 13px;
+        th,
+        td {
+          padding: 6px 3px;
+        }
+      }
+    }
+  }
   .no-order-history-container {
     display: flex;
     flex-direction: column;
@@ -39,5 +123,63 @@
 @media all and (min-width: 900px) {
   .order-history-main-container {
     padding: 70px 60px 0 60px;
+  }
+}
+
+/* ---------- animated look ---------- */
+.order-history-main-container {
+  > h1 {
+    color: $logo_bg_color;
+    animation: fadeInDown 0.7s $ease_out both;
+  }
+  .order-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(10, 37, 45, 0.08);
+    box-shadow: $card_shadow;
+    transition: transform 0.35s $ease_out, box-shadow 0.35s $ease_out, border-color 0.3s ease;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: $spicy_gradient;
+    }
+    .order-card-header .order-number {
+      background: linear-gradient(90deg, $logo_bg_color, #1d5b6b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .order-items-table {
+      th:first-child {
+        border-top-left-radius: 8px;
+      }
+      th:last-child {
+        border-top-right-radius: 8px;
+      }
+      tbody tr {
+        transition: background 0.25s ease;
+        &:hover {
+          background: #fff8ea;
+        }
+      }
+    }
+    &:hover {
+      transform: translateY(-5px);
+      border-color: rgba($cravings_color, 0.6);
+      box-shadow: $card_shadow_hover;
+    }
+  }
+  .no-order-history-container {
+    .no-order-history-img {
+      animation: zoomIn 0.7s $ease_out both, floatSlow 5s ease-in-out 0.8s infinite;
+    }
+    .dine-into-menu-link {
+      animation: fadeInUp 0.6s $ease_out 0.4s both;
+      @include gradient-button;
+    }
   }
 }

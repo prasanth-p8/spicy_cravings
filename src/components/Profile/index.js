@@ -7,6 +7,12 @@ import "reactjs-popup/dist/index.css";
 import "./index.scss";
 import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
+import { API_URL } from "../../config";
+import UserAvatar from "../UserAvatar";
+
+// "rajini" -> "Rajini"; safe for empty values (Google may give no last name).
+const capitalize = (text) =>
+  text ? text[0].toUpperCase() + text.slice(1) : "";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -29,7 +35,7 @@ function Profile(props) {
     });
 
     const jwtToken = Cookies.get("jwt_token");
-    const url = "https://spicy-carvings-backend.onrender.com/profile";
+    const url = `${API_URL}/profile`;
 
     const options = {
       method: "GET",
@@ -62,11 +68,7 @@ function Profile(props) {
 
   const renderSuccessView = () => {
     const { data } = apiStatus;
-    const { username, firstname, lastname, email, gender } = data;
-    const profileAvatar =
-      gender === "female"
-        ? "https://res.cloudinary.com/dlefoxknm/image/upload/v1722360484/woman_1_nwpblz.png"
-        : "https://res.cloudinary.com/dlefoxknm/image/upload/v1722360484/boy_1_oxbcrg.png";
+    const { username, firstname, lastname, email, gender, picture } = data;
 
     const logoutUser = () => {
       const { history } = props;
@@ -78,17 +80,17 @@ function Profile(props) {
     return (
       <>
         <Header />
-        <section className="profile-main-contaier">
+        <section className="profile-main-contaier page-enter">
           <div className="profile-user-container">
-            <img
-              src={profileAvatar}
-              alt="avatar-icon"
+            <UserAvatar
+              picture={picture}
+              gender={gender}
+              size={96}
               className="profile-avatar-icon"
             />
             <div className="profile-user-details">
               <p>
-                {firstname[0].toUpperCase() + firstname.slice(1)}{" "}
-                {lastname[0].toUpperCase() + lastname.slice(1)}
+                {capitalize(firstname)} {capitalize(lastname)}
               </p>
               <p>{email}</p>
             </div>
@@ -96,7 +98,7 @@ function Profile(props) {
           <div>
             <h1>Account</h1>
             <hr />
-            <p>Username: {username[0].toUpperCase() + username.slice(1)}</p>
+            <p>Username: {capitalize(username)}</p>
             <hr />
             <p>Password: {"*".repeat(10)}</p>
             <hr />
@@ -105,7 +107,7 @@ function Profile(props) {
             <Popup
               modal
               trigger={
-                <button className="button logout-button" on>
+                <button className="button logout-button">
                   Logout
                 </button>
               }

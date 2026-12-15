@@ -5,7 +5,10 @@ function Footer() {
   return (
     <footer className="footer-main-container">
       <ul className="footer-list">
-        <li className="footer-nav-list footer-conclusion">
+        <li
+          className="footer-nav-list footer-conclusion reveal"
+          style={{ "--reveal-delay": "0.00s" }}
+        >
           <img
             src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722442571/restaurant_logo_spicy_craving_fsxrpn.jpg"
             alt="restaurant_logo"
@@ -13,7 +16,10 @@ function Footer() {
           />
           <p>Savor the artistry where every dish is a culinary masterpiece</p>
         </li>
-        <li className="footer-nav-list">
+        <li
+          className="footer-nav-list reveal"
+          style={{ "--reveal-delay": "0.12s" }}
+        >
           Useful links
           <Link to="/about" className="footer-list-link">
             About us
@@ -25,7 +31,10 @@ function Footer() {
             Profile
           </Link>
         </li>
-        <li className="footer-nav-list">
+        <li
+          className="footer-nav-list reveal"
+          style={{ "--reveal-delay": "0.24s" }}
+        >
           Main Menu
           <Link to="/" className="footer-list-link">
             Home
@@ -37,7 +46,10 @@ function Footer() {
             Cart
           </Link>
         </li>
-        <li className="footer-nav-list footer-conclusion">
+        <li
+          className="footer-nav-list footer-conclusion reveal"
+          style={{ "--reveal-delay": "0.36s" }}
+        >
           Contact Us
           <div className="footer-social-media-container">
             <div>
@@ -165,10 +177,10 @@ function Footer() {
                   y2="67.184"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <line
                   x1="31.939"
@@ -177,10 +189,10 @@ function Footer() {
                   y2="62.286"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <line
                   x1="31.939"
@@ -189,25 +201,25 @@ function Footer() {
                   y2="56.353"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <path
                   fill="none"
                   stroke="#472b29"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width="1.4"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth="1.4"
                   d="M39.775,36.867v33.256	h-7.837c-1.623,0-2.939-1.316-2.939-2.939V39.265c0-2.976,2.412-5.388,5.388-5.388"
                 ></path>
                 <path
                   fill="none"
                   stroke="#472b29"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width="1.4"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth="1.4"
                   d="M75.858,35.948	c-1.832-2.345-5.218-2.76-7.563-0.929L53,46.97l0,0L37.705,35.02c-2.345-1.832-5.731-1.416-7.563,0.929"
                 ></path>
                 <line
@@ -217,10 +229,10 @@ function Footer() {
                   y2="52.318"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <line
                   x1="48.822"
@@ -229,10 +241,10 @@ function Footer() {
                   y2="56.353"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <line
                   x1="44.985"
@@ -241,10 +253,10 @@ function Footer() {
                   y2="52.393"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <line
                   x1="42.456"
@@ -253,25 +265,25 @@ function Footer() {
                   y2="49.357"
                   fill="none"
                   stroke="#472b29"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width=".75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth=".75"
                 ></line>
                 <polyline
                   fill="none"
                   stroke="#472b29"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width="1.4"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth="1.4"
                   points="29.157,42.015 53,60.644 53,60.644 76.826,42.029"
                 ></polyline>
                 <path
                   fill="none"
                   stroke="#472b29"
-                  stroke-linejoin="round"
-                  stroke-miterlimit="10"
-                  stroke-width="1.4"
+                  strokeLinejoin="round"
+                  strokeMiterlimit="10"
+                  strokeWidth="1.4"
                   d="M71.612,33.878	c2.976,0,5.388,2.412,5.388,5.388v27.918c0,1.623-1.316,2.939-2.939,2.939h-7.837V36.8"
                 ></path>
                 <path
@@ -582,7 +594,7 @@ function Footer() {
         </li>
       </ul>
       <p className="copyright-footer">
-        Copyright &copy; 2024 Spicy Carvings | All rights reserved
+        Copyright &copy; 2024 Spicy Cravings | All rights reserved
       </p>
     </footer>
   );

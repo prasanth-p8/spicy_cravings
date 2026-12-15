@@ -10,11 +10,11 @@ function About() {
   return (
     <>
       <Header />
-      <div className="about-main-container">
+      <div className="about-main-container page-enter">
         <h1 className="about-main-heading">
           Spicy Cravings – The Right Place for Your Spicy 🌶️ Cravings!
         </h1>
-        <section className="about-section-container odd">
+        <section className="about-section-container odd reveal-left">
           <img
             src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722515305/about-page-image-1_ajds4j.avif"
             alt="pizza sharing food"
@@ -30,7 +30,7 @@ function About() {
             </p>
           </div>
         </section>
-        <section className="about-section-container even">
+        <section className="about-section-container even reveal-right">
           <img
             src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722515305/about-page-image-2_tducbq.jpg"
             alt="pizza"
@@ -44,7 +44,7 @@ function About() {
             ensuring that every bite is an explosion of flavor.
           </p>
         </section>
-        <section className="about-section-container odd">
+        <section className="about-section-container odd reveal-left">
           <img
             src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722515771/about-page-image-3_apl5na.jpg"
             alt="burger"
@@ -59,7 +59,7 @@ function About() {
             taste buds.
           </p>
         </section>
-        <section className="about-section-container even">
+        <section className="about-section-container even reveal-right">
           <img
             src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722515771/about-page-image-4_xeysln.jpg"
             alt="fast food plate"
@@ -71,7 +71,7 @@ function About() {
             on a culinary journey that will leave you wanting more.
           </p>
         </section>
-        <section className="about-section-container">
+        <section className="about-section-container reveal">
           <ReactPlayer
             url={ckLiveYoutubeLink}
             controls
@@ -93,7 +93,10 @@ function About() {
             are always welcome.
           </p>
         </section>
-        <Link to="/menu" className="home-navgivate-button about-order-button">
+        <Link
+          to="/menu"
+          className="home-navgivate-button about-order-button reveal"
+        >
           Order Now
         </Link>
       </div>

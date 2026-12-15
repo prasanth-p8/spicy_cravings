@@ -139,6 +139,11 @@
         }
       }
 
+      .order-error {
+        align-self: flex-end;
+        color: $spicy_color;
+        margin: 0 0 10px 0;
+      }
       .cart-order-conformation-buttons {
         align-self: flex-end;
         display: flex;
@@ -173,5 +178,74 @@
     display: flex;
     justify-content: space-between;
     width: 80%;
+  }
+}
+
+/* ---------- animated look ---------- */
+.cart-summary-container {
+  // backwards fill only: a transform held after the animation would trap the
+  // fixed-position confirmation overlay inside this box
+  animation: fadeInUp 0.7s $ease_out 0.2s backwards;
+  .coupoun-code-container {
+    .coupoun-code-input {
+      transition: box-shadow 0.25s ease;
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba($cravings_color, 0.55);
+      }
+    }
+    .coupoun-status {
+      animation: shake 0.45s ease both;
+    }
+    .apply-coupoun-button {
+      @include gradient-button;
+      svg {
+        transition: transform 0.3s $ease_spring;
+      }
+      &:hover svg {
+        transform: translateX(4px);
+      }
+    }
+  }
+  .cart-summary-detail-container {
+    border-radius: 20px;
+    background: linear-gradient(160deg, #fff 0%, #fff8ea 100%);
+    box-shadow: $card_shadow;
+    transition: box-shadow 0.35s ease;
+    &:hover {
+      box-shadow: $card_shadow_hover;
+    }
+    .place-order-button {
+      @include gradient-button;
+      svg {
+        transition: transform 0.4s $ease_spring;
+      }
+      &:hover svg {
+        transform: translateX(-3px) rotate(-12deg);
+      }
+    }
+  }
+  .cart-order-conformation-container {
+    z-index: 5;
+    background: rgba(6, 25, 31, 0.6);
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease both;
+    .order-conformation-container {
+      border-radius: 20px;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.5s $ease_spring both;
+      .order-conformation-table .table-cart-item-row {
+        animation: fadeInLeft 0.4s $ease_out both;
+      }
+      @for $i from 1 through 8 {
+        .order-conformation-table .table-cart-item-row:nth-of-type(#{$i}) {
+          animation-delay: #{0.1 + 0.06 * $i}s;
+        }
+      }
+      .cart-order-conformation-buttons .conform-button {
+        background: linear-gradient(135deg, #007fe7, #00b4d8);
+        color: #fff;
+      }
+    }
   }
 }

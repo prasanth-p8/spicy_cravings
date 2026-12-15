@@ -1,0 +1,60 @@
+@import "../../App.scss";
+
+.google-sign-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 14px;
+  animation: fadeInUp 0.6s $ease_out 0.5s backwards;
+
+  .google-divider {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    }
+  }
+
+  .google-button-wrapper {
+    min-height: 44px;
+    border-radius: 30px;
+    transition: transform 0.25s $ease_out, box-shadow 0.25s $ease_out, opacity 0.2s ease;
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    &.signing-in {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+
+  .google-status {
+    margin: 10px 0 0;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .google-error {
+    margin: 10px 0 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #ffd56b;
+    font-size: 14px;
+    text-align: center;
+    animation: shake 0.4s ease;
+  }
+}

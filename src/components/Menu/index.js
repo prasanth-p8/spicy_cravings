@@ -12,6 +12,7 @@ import { BsSearchHeart } from "react-icons/bs";
 import "./index.scss";
 import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
+import { API_URL } from "../../config";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -45,7 +46,7 @@ function Menu() {
     });
 
     const jwtToken = Cookies.get("jwt_token");
-    const url = `https://spicy-carvings-backend.onrender.com/menu?search_item=${searchItem}&food_category=${foodCategory}&label=${foodLabelFilter}`;
+    const url = `${API_URL}/menu?search_item=${searchItem}&food_category=${foodCategory}&label=${foodLabelFilter}`;
 
     const options = {
       method: "GET",
@@ -220,7 +221,7 @@ function Menu() {
       }
 
       return (
-        <li key={id} className="each-menu-item">
+        <li key={id} className="each-menu-item reveal-zoom">
           <div className="each-menu-detail-item">
             <img
               src={foodLabelImg}
@@ -254,7 +255,9 @@ function Menu() {
             >
               -
             </button>
-            <p className="item-quantity">{quantities[id]}</p>
+            <p key={quantities[id]} className="item-quantity">
+              {quantities[id]}
+            </p>
             <button
               className="button quantity-button"
               onClick={() => increaseItemQuantity(id)}

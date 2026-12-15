@@ -4,11 +4,12 @@ import { FaHamburger, FaHome, FaHistory } from "react-icons/fa";
 import { FaPeopleGroup, FaRegCircleUser } from "react-icons/fa6";
 import { ImLocation2 } from "react-icons/im";
 import { IoMdClose } from "react-icons/io";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { IoIosArrowForward } from "react-icons/io";
 
 import "./index.scss";
 import CartContext from "../CartContext";
+import UserAvatar from "../UserAvatar";
 
 const locationList = [
   { id: 0, name: "Ariyalur" },
@@ -64,13 +65,7 @@ const Header = () => {
 
   //getting user details from localStorage
   const userDetails = JSON.parse(localStorage.getItem("user_details"));
-  const { gender, username } = userDetails;
-
-  //choosing profile avatar pic with the response data from the backend
-  const profileAvatar =
-    gender === "female"
-      ? "https://res.cloudinary.com/dlefoxknm/image/upload/v1722360484/woman_1_nwpblz.png"
-      : "https://res.cloudinary.com/dlefoxknm/image/upload/v1722360484/boy_1_oxbcrg.png";
+  const { gender, username, picture } = userDetails;
 
   return (
     <header>
@@ -108,40 +103,61 @@ const Header = () => {
             className="show-hamburger"
           />
           <ul className="nav-bar-desktop">
-            <Link className="desktop-nav-items" to="/">
+            <NavLink
+              exact
+              className="desktop-nav-items"
+              activeClassName="active-nav-item"
+              to="/"
+            >
               Home
-            </Link>
-            <Link className="desktop-nav-items" to="/menu">
+            </NavLink>
+            <NavLink
+              className="desktop-nav-items"
+              activeClassName="active-nav-item"
+              to="/menu"
+            >
               Menu
-            </Link>
-            <Link className="desktop-nav-items" to="/cart">
+            </NavLink>
+            <NavLink
+              className="desktop-nav-items"
+              activeClassName="active-nav-item"
+              to="/cart"
+            >
               Cart
               {cart.length > 0 && (
-                <span className="cart-item-count">{cart.length}</span>
+                <span key={cart.length} className="cart-item-count">
+                  {cart.length}
+                </span>
               )}
-            </Link>
-            <Link to="/order-history">
+            </NavLink>
+            <Link to="/order-history" className="nav-icon-link">
               <img
                 src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722360484/history_n5p4fo.png"
                 alt="order-history-icon"
               />
             </Link>
-            <Link to="/profile">
-              <img
-                src={profileAvatar}
-                alt="avatar-icon"
+            <Link to="/profile" className="nav-icon-link">
+              <UserAvatar
+                picture={picture}
+                gender={gender}
+                size={40}
                 className="avatar-navbar-icon"
               />
             </Link>
           </ul>
         </nav>
       </div>
+      <div
+        className={`sidebar-backdrop ${showSidebar ? "show-backdrop" : ""}`}
+        onClick={openSidebar}
+      />
       <div className={`sidebar-container ${showSidebar ? "show-sidebar" : ""}`}>
         <IoMdClose className="close-button" onClick={openSidebar} />
         <div className="sidebar-user-container">
-          <img
-            src={profileAvatar}
-            alt="avatar-icon"
+          <UserAvatar
+            picture={picture}
+            gender={gender}
+            size={80}
             className="sidebar-avatar"
           />
           <p>{username[0].toUpperCase() + username.slice(1)}</p>
@@ -175,7 +191,9 @@ const Header = () => {
               <p className="sidebar-menu-content">
                 Cart{" "}
                 {cart.length > 0 && (
-                  <span className="cart-item-count">{cart.length}</span>
+                  <span key={cart.length} className="cart-item-count">
+                    {cart.length}
+                  </span>
                 )}
               </p>
             </div>

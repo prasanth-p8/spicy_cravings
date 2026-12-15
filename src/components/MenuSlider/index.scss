@@ -1,3 +1,5 @@
+@import "../../App.scss";
+
 .slider-item {
   display: flex;
   flex-direction: column;
@@ -38,5 +40,26 @@
   .slider-item {
     height: 140px;
     width: 155px;
+  }
+}
+
+/* ---------- animated look ---------- */
+.slider-item {
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid transparent;
+  transition: transform 0.35s $ease_out, box-shadow 0.35s $ease_out, border-color 0.3s ease,
+    background 0.3s ease;
+  .slider-image {
+    transition: transform 0.5s $ease_spring;
+  }
+  &:hover {
+    transform: translateY(-6px);
+    background: #fff8ea;
+    border-color: rgba($cravings_color, 0.6);
+    box-shadow: $card_shadow_hover;
+    .slider-image {
+      transform: scale(1.12) rotate(-6deg);
+    }
   }
 }

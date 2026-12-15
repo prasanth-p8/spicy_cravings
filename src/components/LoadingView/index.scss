@@ -55,3 +55,12 @@
     opacity: 0;
   }
 }
+
+/* ---------- animated look ---------- */
+.loading-veiw-container .loading-text-container span {
+  background: $spicy_gradient;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}

@@ -24,8 +24,8 @@ function Cart() {
   //getting user_details from localStorage to display username
   const { username } = JSON.parse(localStorage.getItem("user_details"));
 
-  //Math.floor and Math.random funciton used to generate random order number range from 2000 to 2999
-  const randomOrderNumber = Math.floor(Math.random() * 1000) + 2000;
+  //order number returned by the backend for the order just placed
+  const [orderNumber, setOrderNumber] = useState(null);
 
   //remove all items in the cart
   const removeAllCartItems = () => {
@@ -61,9 +61,15 @@ function Cart() {
     }
   };
 
-  //opening and closing thank you order response popup card
-  const toggleOrderResponse = () => {
-    setOrderResponse(!orderResponse);
+  //opening the thank you popup card with the placed order number
+  const showOrderResponse = (orderId) => {
+    setOrderNumber(orderId);
+    setOrderResponse(true);
+  };
+
+  //closing the thank you popup card
+  const closeOrderResponse = () => {
+    setOrderResponse(false);
   };
 
   return (
@@ -91,7 +97,7 @@ function Cart() {
         {cart.length !== 0 ? (
           <>
             <ul className="cart-item-list">
-              {cart.map((item) => {
+              {cart.map((item, index) => {
                 const {
                   id,
                   itemName,
@@ -121,7 +127,11 @@ function Cart() {
                 }
 
                 return (
-                  <li key={id} className="main-each-cart-item">
+                  <li
+                    key={id}
+                    className="main-each-cart-item reveal"
+                    style={{ "--reveal-delay": `${Math.min(index, 6) * 0.08}s` }}
+                  >
                     <button
                       className="button cart-item-delete-button"
                       onClick={() => removeTheCartItem(id)}
@@ -163,7 +173,9 @@ function Cart() {
                             >
                               -
                             </button>
-                            <p className="item-quantity">{quantity}</p>
+                            <p key={quantity} className="item-quantity">
+                              {quantity}
+                            </p>
                             <button
                               className="button quantity-button"
                               onClick={() => increaseQuantityCart(id)}
@@ -184,7 +196,7 @@ function Cart() {
                 );
               })}
             </ul>
-            <CartSummary showOrderResponse={toggleOrderResponse} />
+            <CartSummary showOrderResponse={showOrderResponse} />
           </>
         ) : (
           <div className="empty-cart-view">
@@ -202,7 +214,7 @@ function Cart() {
                   <div className="order-response-top-container">
                     <button
                       className="button order-res-close-button"
-                      onClick={toggleOrderResponse}
+                      onClick={closeOrderResponse}
                     >
                       <IoClose size={30} color="#fff" />
                     </button>
@@ -216,7 +228,7 @@ function Cart() {
                       />
                     </div>
                     <p className="order-number">
-                      Order No: #{randomOrderNumber}
+                      Order No: #{orderNumber}
                     </p>
                   </div>
                   <div className="order-response-bottom-container">

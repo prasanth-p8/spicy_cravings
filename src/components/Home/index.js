@@ -10,6 +10,7 @@ import Footer from "../Footer";
 import "./index.scss";
 import FailureView from "../FailureView";
 import LoadingView from "../LoadingView";
+import { API_URL } from "../../config";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -32,7 +33,7 @@ function Home() {
     });
 
     const jwtToken = Cookies.get("jwt_token");
-    const url = "https://spicy-carvings-backend.onrender.com";
+    const url = `${API_URL}`;
 
     const options = {
       method: "GET",
@@ -93,10 +94,14 @@ function Home() {
             />
           </section>
           <section className="customer-favorites-section">
-            <p className="section-heading">CUSTOMERS FAVORITES</p>
-            <h1 className="section-sub-heading">Popular Catagories</h1>
+            <p className="section-heading reveal">CUSTOMERS FAVORITES</p>
+            <h1 className="section-sub-heading reveal">Popular Categories</h1>
             <ul className="fav-item-list">
-              <Link to="/menu" className="fav-item">
+              <Link
+                to="/menu"
+                className="fav-item reveal-zoom"
+                style={{ "--reveal-delay": "0.0s" }}
+              >
                 <img
                   src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365670/burger_j57cys.png"
                   alt="burger"
@@ -104,7 +109,11 @@ function Home() {
                 />
                 <p className="fav-item-names">Burger</p>
               </Link>
-              <Link to="/menu" className="fav-item">
+              <Link
+                to="/menu"
+                className="fav-item reveal-zoom"
+                style={{ "--reveal-delay": "0.1s" }}
+              >
                 <img
                   src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365671/sandwitch_ixudnv.png"
                   alt="sandwich"
@@ -112,7 +121,11 @@ function Home() {
                 />
                 <p className="fav-item-names">Sandwich</p>
               </Link>
-              <Link to="/menu" className="fav-item">
+              <Link
+                to="/menu"
+                className="fav-item reveal-zoom"
+                style={{ "--reveal-delay": "0.2s" }}
+              >
                 <img
                   src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365671/dessert_py8wvz.png"
                   alt="dessert"
@@ -120,7 +133,11 @@ function Home() {
                 />
                 <p className="fav-item-names">Dessert</p>
               </Link>
-              <Link to="/menu" className="fav-item">
+              <Link
+                to="/menu"
+                className="fav-item reveal-zoom"
+                style={{ "--reveal-delay": "0.3s" }}
+              >
                 <img
                   src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365670/juice_nljk8m.png"
                   alt="juice"
@@ -134,9 +151,9 @@ function Home() {
             <img
               src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722415478/Testimonials_Image_u2q72g.png"
               alt="our best cheif"
-              className="our-best-cheif"
+              className="our-best-cheif reveal-left"
             />
-            <div className="customer-feedback-content-container">
+            <div className="customer-feedback-content-container reveal-right">
               <p className="section-heading">TESTIMONIALS</p>
               <h1 className="section-sub-heading">
                 What Our Customers Say About Us
@@ -165,7 +182,7 @@ function Home() {
             </div>
           </section>
           <section className="service-section">
-            <div className="service-section-main-content">
+            <div className="service-section-main-content reveal-left">
               <p className="section-heading">OUR STORY & SERVICES</p>
               <h1 className="section-sub-heading">
                 Our Culinary Journey & Services
@@ -180,28 +197,40 @@ function Home() {
               </Link>
             </div>
             <ul className="serivce-list">
-              <li className="service-items">
+              <li
+                className="service-items reveal-zoom"
+                style={{ "--reveal-delay": "0.00s" }}
+              >
                 <MdOutlineDining size={45} />
                 <h1 className="service-heading">DINING</h1>
                 <p className="service-description">
                   Delight your dining with our flavors and presentation
                 </p>
               </li>
-              <li className="service-items">
+              <li
+                className="service-items reveal-zoom"
+                style={{ "--reveal-delay": "0.12s" }}
+              >
                 <MdOutlineDeliveryDining size={45} />
                 <h1 className="service-heading">FAST DELIVERY</h1>
                 <p className="service-description">
                   We deliver your order promptly to your door
                 </p>
               </li>
-              <li className="service-items">
+              <li
+                className="service-items reveal-zoom"
+                style={{ "--reveal-delay": "0.24s" }}
+              >
                 <IoFastFoodOutline size={45} />
                 <h1 className="service-heading">ONLINE ORDERING</h1>
                 <p className="service-description">
                   Explore menu & order with ease using our Online Ordering
                 </p>
               </li>
-              <li className="service-items">
+              <li
+                className="service-items reveal-zoom"
+                style={{ "--reveal-delay": "0.36s" }}
+              >
                 <TfiGift size={45} />
                 <h1 className="service-heading">GIFT CARDS</h1>
                 <p className="service-description">

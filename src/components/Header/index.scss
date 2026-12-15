@@ -156,3 +156,144 @@
     display: none;
   }
 }
+
+/* ---------- animated look ---------- */
+.header-main-container {
+  background: linear-gradient(90deg, #06191f 0%, $logo_bg_color 45%, #0f3440 100%);
+  border-bottom: 2px solid transparent;
+  border-image: $spicy_gradient 1;
+  .nav-bar {
+    .location-select-container {
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.3s ease;
+      svg {
+        animation: float 2.4s ease-in-out infinite;
+      }
+      &:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+    }
+    .show-hamburger {
+      cursor: pointer;
+      transition: transform 0.4s $ease_spring;
+      &:hover {
+        transform: rotate(-15deg) scale(1.1);
+      }
+    }
+    @media all and (min-width: 900px) {
+      .nav-bar-desktop {
+        width: 380px;
+        .desktop-nav-items {
+          position: relative;
+          padding: 6px 2px;
+          transition: color 0.3s ease;
+          &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 2px;
+            width: 100%;
+            border-radius: 2px;
+            background: $spicy_gradient;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.35s $ease_out;
+          }
+        }
+        .desktop-nav-items:hover,
+        .active-nav-item {
+          color: $cravings_color;
+          text-decoration: none;
+          &::after {
+            transform: scaleX(1);
+            transform-origin: left;
+          }
+        }
+        .nav-icon-link img {
+          display: block;
+          transition: transform 0.4s $ease_spring, filter 0.3s ease;
+        }
+        .nav-icon-link:hover img {
+          transform: translateY(-2px) rotate(-10deg) scale(1.12);
+          filter: drop-shadow(0 4px 8px rgba($cravings_color, 0.6));
+        }
+        .avatar-navbar-icon {
+          border-radius: 50%;
+          box-shadow: 0 0 0 2px rgba($cravings_color, 0.7);
+        }
+      }
+    }
+  }
+}
+
+.cart-item-count {
+  display: inline-block;
+  background: $spicy_gradient;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 8px;
+  animation: popIn 0.45s $ease_spring both;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 25, 31, 0.55);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 1;
+  &.show-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media all and (min-width: 900px) {
+    display: none;
+  }
+}
+
+.sidebar-container {
+  transition: left 0.5s $ease_out;
+  border-radius: 0 20px 20px 0;
+  box-shadow: 12px 0 30px -10px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+  .close-button {
+    cursor: pointer;
+    transition: transform 0.35s $ease_spring, color 0.2s ease;
+    &:hover {
+      transform: rotate(90deg);
+      color: $spicy_color;
+    }
+  }
+  .sidebar-user-container .sidebar-avatar {
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba($cravings_color, 0.6);
+    animation: float 3s ease-in-out infinite;
+  }
+  .sidebar-menu-items {
+    .sidebar-item {
+      border-radius: 10px;
+      transition: background 0.25s ease, transform 0.25s ease;
+      &:hover {
+        background: rgba($cravings_color, 0.15);
+        transform: translateX(4px);
+      }
+      .sidebar-logo-icon-container {
+        background: rgba($cravings_color, 0.35);
+      }
+    }
+  }
+  &.show-sidebar .sidebar-menu-items .sidebar-item {
+    animation: fadeInLeft 0.45s $ease_out both;
+  }
+  @for $i from 1 through 6 {
+    &.show-sidebar .sidebar-menu-items .sidebar-item:nth-of-type(#{$i}) {
+      animation-delay: #{0.08 * $i}s;
+    }
+  }
+}

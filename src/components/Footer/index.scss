@@ -63,3 +63,63 @@
     padding-right: 60px;
   }
 }
+
+/* ---------- animated look ---------- */
+.footer-main-container {
+  position: relative;
+  margin-top: 60px;
+  padding-top: 40px;
+  color: #e9e4d8;
+  background: radial-gradient(circle at 10% 0%, rgba($spicy_color, 0.25), transparent 40%),
+    radial-gradient(circle at 90% 100%, rgba($cravings_color, 0.2), transparent 45%),
+    linear-gradient(160deg, #06191f, $logo_bg_color 60%, #0f3440);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: $spicy_gradient;
+    background-size: 200% 100%;
+    animation: gradientShift 6s ease infinite;
+  }
+  .footer-list {
+    .footer-nav-list {
+      gap: 6px;
+      p:first-child {
+        color: $cravings_color;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .footer-list-link,
+      .footer-social-media-container .instagram-link {
+        position: relative;
+        width: fit-content;
+        color: #e9e4d8;
+        transition: color 0.25s ease, transform 0.25s ease;
+        &:hover {
+          color: $cravings_color;
+          text-decoration: none;
+          transform: translateX(4px);
+        }
+      }
+      .footer-social-media-container {
+        margin-bottom: 6px;
+        .footer-icons {
+          transition: transform 0.4s $ease_spring;
+        }
+        &:hover .footer-icons {
+          transform: translateY(-3px) rotate(-8deg) scale(1.12);
+        }
+      }
+    }
+  }
+  .copyright-footer {
+    margin: 10px 0 0 0;
+    padding: 16px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #b9b3a6;
+    font-size: 14px;
+  }
+}

@@ -229,3 +229,145 @@
     }
   }
 }
+
+/* ---------- animated look ---------- */
+.register-main-container {
+  position: relative;
+  overflow: hidden;
+  background-position: center;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 20%, rgba($spicy_color, 0.35), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba($cravings_color, 0.3), transparent 50%),
+      rgba(6, 25, 31, 0.45);
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    right: -120px;
+    top: -120px;
+    background: $spicy_gradient;
+    opacity: 0.35;
+    filter: blur(40px);
+    animation: blob 12s ease-in-out infinite, spinSlow 30s linear infinite;
+    pointer-events: none;
+  }
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+  .logo-container {
+    animation: fadeInDown 0.7s $ease_out both;
+    .website-name {
+      background: linear-gradient(90deg, #fff, $cravings_color, #fff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientShift 5s linear infinite;
+    }
+  }
+  .user-input {
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    &:focus {
+      cursor: text;
+      box-shadow: 0 0 0 3px rgba($cravings_color, 0.65);
+      transform: translateY(-1px);
+    }
+  }
+  .password-container {
+    transition: box-shadow 0.25s ease;
+    .user-input:focus {
+      box-shadow: none;
+      transform: none;
+    }
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba($cravings_color, 0.65);
+    }
+    .show-password-icon-button {
+      transition: transform 0.3s $ease_spring;
+      &:hover {
+        transform: scale(1.2);
+      }
+    }
+  }
+
+  .register-card {
+    margin-top: 10px;
+    padding: 24px 20px;
+    border-radius: 24px;
+    background: rgba(10, 37, 45, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+    animation: zoomIn 0.7s $ease_out 0.15s both;
+    @media all and (min-width: 500px) {
+      padding: 28px 30px;
+    }
+  }
+  .register-heading {
+    margin-bottom: 18px;
+    animation: fadeInUp 0.6s $ease_out 0.3s both;
+  }
+  .register-form-container {
+    > * {
+      animation: fadeInUp 0.55s $ease_out both;
+    }
+    @for $i from 1 through 5 {
+      > :nth-child(#{$i}) {
+        animation-delay: #{0.35 + 0.08 * $i}s;
+      }
+    }
+    .input-container {
+      .display-errorMsg {
+        background: transparent;
+        color: #ffd2d1;
+        font-size: 15px;
+        margin-bottom: 8px;
+        animation: shake 0.45s ease both;
+      }
+      .errMsg-bg {
+        background: rgba($spicy_color, 0.85);
+        color: #fff;
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+    }
+    .gender-input-container {
+      .gender-label {
+        color: $cravings_color;
+        cursor: pointer;
+      }
+      input[type="radio"] {
+        accent-color: $spicy_color;
+        transform: scale(1.2);
+        cursor: pointer;
+      }
+    }
+    .register-button {
+      @include gradient-button;
+    }
+    .register-button:hover {
+      box-shadow: 0 14px 26px -10px rgba(226, 44, 42, 0.8);
+      color: #fff;
+    }
+  }
+  .login-link {
+    margin-top: 6px;
+    .login-link-button {
+      color: $cravings_color;
+      transition: color 0.3s ease, letter-spacing 0.3s ease;
+    }
+    .login-link-button:hover {
+      font-size: inherit;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+  }
+}

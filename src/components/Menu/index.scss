@@ -344,3 +344,123 @@
     padding: 70px 60px 0 60px;
   }
 }
+
+/* ---------- animated look ---------- */
+.menu-main-contaier {
+  .menu-main-heading {
+    color: $logo_bg_color;
+    animation: fadeInDown 0.7s $ease_out both;
+  }
+  .clear-filter-button-container .clear-filter-button {
+    border-radius: 30px;
+    background: #fff4f0;
+    border: 1px solid rgba($spicy_color, 0.25);
+    svg {
+      transition: transform 0.4s $ease_spring;
+    }
+    &:hover svg {
+      transform: rotate(-20deg) scale(1.15);
+    }
+  }
+  .menu-filter-container {
+    animation: fadeInUp 0.7s $ease_out 0.2s both;
+    .search-input-container {
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+      &:focus-within {
+        box-shadow: 0 0 0 3px rgba($cravings_color, 0.5), $card_shadow;
+        transform: translateY(-2px);
+      }
+      .menu-search-button svg {
+        transition: transform 0.3s $ease_spring;
+      }
+      .menu-search-button:hover svg {
+        transform: scale(1.2) rotate(10deg);
+      }
+    }
+  }
+  .category-menu-list > li > h1 {
+    position: relative;
+    display: inline-block;
+    color: $logo_bg_color;
+    padding-bottom: 6px;
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 60%;
+      height: 3px;
+      border-radius: 3px;
+      background: $spicy_gradient;
+    }
+  }
+  .category-menu-list .each-category-list {
+    .each-menu-item {
+      background: #fff;
+      border: 1px solid rgba(10, 37, 45, 0.06);
+      box-shadow: $card_shadow;
+      transition: transform 0.4s $ease_out, box-shadow 0.4s $ease_out, border-color 0.3s ease;
+      .each-menu-detail-item {
+        .item-img-container {
+          transition: transform 0.6s $ease_spring, box-shadow 0.4s ease;
+        }
+        .must-try-dish-img {
+          animation: float 2.6s ease-in-out infinite;
+        }
+        .item-price {
+          font-weight: 700;
+          color: $spicy_color;
+        }
+        .item-rating-container svg {
+          transition: transform 0.5s $ease_spring;
+        }
+      }
+      .item-quantity-container {
+        transition: border-color 0.3s ease, background 0.3s ease;
+        .quantity-button {
+          font-weight: 700;
+          &:hover {
+            color: $spicy_color;
+            box-shadow: none;
+            transform: scale(1.25);
+          }
+        }
+        .item-quantity {
+          animation: popIn 0.35s $ease_spring both;
+        }
+      }
+      &:hover {
+        transform: translateY(-8px);
+        border-color: rgba($cravings_color, 0.6);
+        box-shadow: $card_shadow_hover;
+        .item-img-container {
+          transform: rotate(-10deg) scale(1.08);
+          box-shadow: 0 0 0 3px rgba($cravings_color, 0.7), 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+        }
+        .item-rating-container svg {
+          transform: rotate(72deg) scale(1.15);
+        }
+        .item-quantity-container {
+          border-color: $cravings_color;
+          background: #fff8ea;
+        }
+      }
+    }
+  }
+  .item-cart-popup-container {
+    animation: fadeInUp 0.5s $ease_spring both;
+    .item-cart-popup {
+      background: linear-gradient(135deg, $theme_color, #2f6e2c);
+      box-shadow: 0 16px 30px -12px rgba(47, 110, 44, 0.8);
+      .view-cart-link {
+        transition: transform 0.3s $ease_spring;
+        &:hover {
+          transform: translateX(4px);
+        }
+      }
+    }
+  }
+  .no-menu-found-container {
+    animation: zoomIn 0.6s $ease_out both;
+  }
+}

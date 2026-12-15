@@ -367,3 +367,106 @@
     padding: 80px 60px 0 60px;
   }
 }
+
+/* ---------- animated look ---------- */
+.cart-main-container {
+  > h1 {
+    font-size: clamp(30px, 4vw, 44px);
+    animation: fadeInDown 0.7s $ease_out both;
+    span {
+      background: $spicy_gradient;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+  .cart-header-container {
+    animation: fadeIn 0.6s ease 0.2s both;
+    .back-to-menu-link {
+      transition: transform 0.3s ease, color 0.3s ease;
+      &:hover {
+        transform: translateX(-4px);
+        color: $spicy_color;
+      }
+    }
+    .remove-all-cart-item-button:hover svg {
+      animation: wiggle 0.5s ease;
+    }
+  }
+  .cart-item-list .main-each-cart-item {
+    background: #fff;
+    border: 1px solid rgba(10, 37, 45, 0.06);
+    box-shadow: $card_shadow;
+    transition: transform 0.35s $ease_out, box-shadow 0.35s $ease_out, border-color 0.3s ease;
+    .cart-item-delete-button {
+      transition: transform 0.35s $ease_spring, color 0.2s ease;
+      &:hover {
+        transform: rotate(90deg) scale(1.1);
+        color: $spicy_color;
+        box-shadow: none;
+      }
+    }
+    .item-img-container {
+      transition: transform 0.6s $ease_spring;
+    }
+    .item-quantity {
+      animation: popIn 0.35s $ease_spring both;
+    }
+    .quantity-button:hover {
+      color: $spicy_color;
+      box-shadow: none;
+      transform: scale(1.25);
+    }
+    &:hover {
+      transform: translateY(-4px);
+      border-color: rgba($cravings_color, 0.6);
+      box-shadow: $card_shadow_hover;
+      .item-img-container {
+        transform: rotate(-8deg) scale(1.06);
+      }
+    }
+  }
+  .empty-cart-view {
+    .empty-cart-img {
+      animation: zoomIn 0.7s $ease_out both, floatSlow 5s ease-in-out 0.8s infinite;
+    }
+    .empty-cart-button {
+      animation: fadeInUp 0.6s $ease_out 0.4s both;
+      @include gradient-button;
+    }
+    .order-response-container {
+      z-index: 5;
+      background: rgba(6, 25, 31, 0.6);
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.3s ease both;
+      .order-response-sub-container {
+        border: none;
+        overflow: hidden;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+        animation: popIn 0.55s $ease_spring 0.05s both;
+        .order-response-top-container {
+          border-radius: 0;
+          background: $spicy_gradient;
+          .order-res-close-button:hover {
+            transform: rotate(90deg);
+            box-shadow: none;
+          }
+          .thank-you-tick-img {
+            animation: popIn 0.6s $ease_spring 0.4s both;
+          }
+          .order-number {
+            animation: fadeInUp 0.5s $ease_out 0.6s both;
+          }
+        }
+        .order-response-bottom-container > * {
+          animation: fadeInUp 0.5s $ease_out both;
+        }
+        @for $i from 1 through 5 {
+          .order-response-bottom-container > :nth-child(#{$i}) {
+            animation-delay: #{0.6 + 0.1 * $i}s;
+          }
+        }
+      }
+    }
+  }
+}

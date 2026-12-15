@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { GoEye, GoEyeClosed } from "react-icons/go";
 import "./index.scss";
+import { API_URL } from "../../config";
+import GoogleSignIn from "../GoogleSignIn";
 
 function Register(props) {
   const [firstname, setFirstname] = useState("");
@@ -42,7 +44,7 @@ function Register(props) {
           password,
           gender,
         };
-        const url = "https://spicy-carvings-backend.onrender.com/register";
+        const url = `${API_URL}/register`;
 
         const options = {
           method: "POST",
@@ -91,11 +93,11 @@ function Register(props) {
           alt="restaurant_logo"
           className="website-logo"
         />
-        <h1 className="website-name">Spicy Carvings</h1>
+        <h1 className="website-name">Spicy Cravings</h1>
       </div>
-      <div>
+      <div className="register-card">
         <h1 className="register-heading">
-          Register with Spicy Carvings to get presonalized offers
+          Register with Spicy Cravings to get personalized offers
         </h1>
         <form className="register-form-container" onSubmit={registerUser}>
           <div className="first-lastname-container">
@@ -209,6 +211,7 @@ function Register(props) {
             Register
           </button>
         </form>
+        <GoogleSignIn text="signup_with" />
         <p className="login-link">
           Already have an account?
           <Link to="/login" className="login-link-button">

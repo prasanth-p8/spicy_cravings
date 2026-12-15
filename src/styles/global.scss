@@ -1,0 +1,194 @@
+// Site-wide animation layer. Imported once from index.js, so keyframes and
+// helper classes are emitted a single time (component styles import App.scss,
+// which only holds variables, mixins and shared base classes).
+@import "../App.scss";
+
+:root {
+  --spicy: #{$spicy_color};
+  --cravings: #{$cravings_color};
+  --logo-bg: #{$logo_bg_color};
+  --theme: #{$theme_color};
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: $cravings_color;
+  color: $logo_bg_color;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #f3efe6;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, $spicy_color, $cravings_color);
+  border-radius: 10px;
+}
+
+:focus-visible {
+  outline: 3px solid rgba($cravings_color, 0.8);
+  outline-offset: 2px;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba($cravings_color, 0.55); }
+  50% { box-shadow: 0 0 0 12px rgba($cravings_color, 0); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes kenBurns {
+  from { background-size: 110%; }
+  to { background-size: 125%; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes blob {
+  0%, 100% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+  50% { border-radius: 70% 30% 46% 54% / 30% 39% 61% 70%; }
+}
+@keyframes drawLine {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- page entrance ---------- */
+.page-enter {
+  // backwards fill so no transform is left behind (it would capture fixed popups)
+  animation: fadeInUp 0.6s var(--ease-out) backwards;
+}
+
+/* ---------- scroll reveal (driven by RevealOnScroll) ----------
+   Hidden until RevealOnScroll adds .is-visible, then a one-off animation with
+   backwards fill plays. Nothing is held after it ends, so component hover
+   transforms and transitions keep working. Don't add another animation to
+   an element that uses these classes: it would replace the reveal. */
+.reveal,
+.reveal-left,
+.reveal-right,
+.reveal-zoom {
+  opacity: 0;
+}
+.reveal.is-visible,
+.reveal-left.is-visible,
+.reveal-right.is-visible,
+.reveal-zoom.is-visible {
+  opacity: 1;
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease-out);
+  animation-delay: var(--reveal-delay, 0s);
+  animation-fill-mode: backwards;
+}
+.reveal.is-visible { animation-name: fadeInUp; }
+.reveal-left.is-visible { animation-name: fadeInLeft; }
+.reveal-right.is-visible { animation-name: fadeInRight; }
+.reveal-zoom.is-visible { animation-name: zoomIn; }
+
+/* animated underline under section headings */
+.section-heading {
+  position: relative;
+  display: inline-block;
+  letter-spacing: 2px;
+  font-weight: 700;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, $spicy_color, $cravings_color);
+    transform-origin: left;
+    animation: drawLine 0.9s var(--ease-out) 0.3s both;
+  }
+}
+
+/* ---------- respect reduced-motion settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .reveal,
+  .reveal-left,
+  .reveal-right,
+  .reveal-zoom {
+    opacity: 1;
+  }
+}
+
+/* Profile photos come in any shape: keep avatars round and filled. */
+.user-avatar {
+  object-fit: cover;
+  border-radius: 50%;
+}

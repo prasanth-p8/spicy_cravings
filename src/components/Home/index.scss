@@ -188,3 +188,183 @@
     padding: 50px 60px 0 60px;
   }
 }
+
+/* ---------- animated look ---------- */
+.home-main-container {
+  overflow-x: hidden;
+  .home-banner-section {
+    position: relative;
+    padding-top: 20px;
+    @media all and (min-width: 600px) {
+      min-height: 70vh;
+    }
+    .banner-section-content {
+      position: relative;
+      z-index: 1;
+      > * {
+        animation: fadeInUp 0.8s $ease_out both;
+      }
+      h1 {
+        animation-delay: 0.1s;
+        font-size: clamp(28px, 4.2vw, 52px);
+        line-height: 1.2;
+        color: $logo_bg_color;
+      }
+      .text-highlight {
+        background: $spicy_gradient;
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: gradientShift 4s ease infinite;
+      }
+      .banner-section-description {
+        animation-delay: 0.3s;
+        font-size: clamp(15px, 1.4vw, 19px);
+        color: #4a4a4a;
+      }
+      .home-navgivate-button {
+        animation: fadeInUp 0.8s $ease_out 0.5s both, pulseGlow 2.2s ease-in-out 1.5s infinite;
+      }
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      width: min(520px, 60vw);
+      height: min(520px, 60vw);
+      right: 4%;
+      top: 50%;
+      margin-top: calc(min(520px, 60vw) / -2);
+      background: radial-gradient(circle, rgba($cravings_color, 0.35), rgba($spicy_color, 0.12) 60%, transparent 70%);
+      animation: blob 10s ease-in-out infinite;
+      z-index: 0;
+      @media all and (max-width: 599px) {
+        display: none;
+      }
+    }
+    @media all and (min-width: 600px) {
+      .banner-image {
+        position: relative;
+        z-index: 1;
+        animation: zoomIn 1s $ease_out 0.2s both, float 5s ease-in-out 1.2s infinite;
+        filter: drop-shadow(0 25px 35px rgba(10, 37, 45, 0.25));
+      }
+    }
+  }
+  .section-sub-heading {
+    color: $logo_bg_color;
+  }
+  .customer-favorites-section {
+    margin-bottom: 40px;
+    .fav-item-list {
+      gap: 20px;
+      .fav-item {
+        margin-right: 0;
+        padding: 12px 12px 4px;
+        border-radius: 18px;
+        transition: transform 0.4s $ease_out, box-shadow 0.4s $ease_out, background 0.3s ease;
+        .item-img-bg {
+          background: linear-gradient(145deg, $cravings_color, #f2c14e);
+          border-radius: 16px;
+          box-shadow: $card_shadow;
+          transition: transform 0.5s $ease_spring;
+        }
+        .fav-item-names {
+          font-weight: 700;
+          transition: color 0.3s ease;
+        }
+        &:hover {
+          transform: translateY(-10px);
+          background: #fff8ea;
+          box-shadow: $card_shadow_hover;
+          .item-img-bg {
+            transform: rotate(-4deg) scale(1.06);
+          }
+          .fav-item-names {
+            color: $spicy_color;
+          }
+        }
+      }
+    }
+  }
+  .testimonials-section {
+    margin: 30px 0;
+    padding: 30px 20px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #fff8ea 0%, #fff 60%);
+    .our-best-cheif {
+      @media all and (min-width: 900px) {
+        filter: drop-shadow(0 20px 30px rgba(10, 37, 45, 0.2));
+        transition: transform 0.6s $ease_out;
+        &:hover {
+          transform: scale(1.03) rotate(-1deg);
+        }
+      }
+    }
+    .customer-feedback-content-container {
+      .customer-feedback {
+        position: relative;
+        font-style: italic;
+        line-height: 1.6;
+        padding: 16px 18px;
+        border-left: 4px solid $cravings_color;
+        border-radius: 0 14px 14px 0;
+        background: #fff;
+        box-shadow: $card_shadow;
+      }
+      .customer-feedback-container {
+        gap: 12px;
+        img {
+          border-radius: 50%;
+          box-shadow: 0 0 0 3px rgba($cravings_color, 0.6);
+          animation: floatSlow 4s ease-in-out infinite;
+        }
+        .feedback-detail-container {
+          gap: 6px;
+          svg {
+            animation: wiggle 2.5s ease-in-out infinite;
+          }
+        }
+      }
+    }
+  }
+  .service-section {
+    .serivce-list {
+      .service-items {
+        position: relative;
+        overflow: hidden;
+        padding: 18px 12px;
+        background: #fff;
+        box-shadow: $card_shadow;
+        transition: transform 0.4s $ease_out, box-shadow 0.4s $ease_out, color 0.3s ease;
+        z-index: 0;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(145deg, $theme_color, #2f6e2c);
+          transform: translateY(100%);
+          transition: transform 0.45s $ease_out;
+          z-index: -1;
+        }
+        svg {
+          transition: transform 0.5s $ease_spring;
+        }
+        .service-heading {
+          margin: 8px 0 4px;
+        }
+        &:hover {
+          color: #fff;
+          transform: translateY(-8px);
+          box-shadow: $card_shadow_hover;
+          &::before {
+            transform: translateY(0);
+          }
+          svg {
+            transform: scale(1.2) rotate(-8deg);
+          }
+        }
+      }
+    }
+  }
+}
