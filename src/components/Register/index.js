@@ -1,225 +1,281 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { GoEye, GoEyeClosed } from "react-icons/go";
-import "./index.scss";
+import {
+  FiUser,
+  FiAtSign,
+  FiMail,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiAlertCircle,
+  FiArrowRight,
+} from "react-icons/fi";
 import { API_URL } from "../../config";
+import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
+import { genderOptions } from "../../gender";
+
+//the message shown under each field, or "" when it is fine
+const validate = ({
+  firstname,
+  lastname,
+  username,
+  email,
+  password,
+  rePassword,
+  gender,
+}) => ({
+  firstname: firstname.trim() === "" ? "Enter your first name" : "",
+  lastname: lastname.trim() === "" ? "Enter your last name" : "",
+  username: username.trim() === "" ? "Choose a username" : "",
+  email:
+    email.trim() === ""
+      ? "Enter your email"
+      : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      ? ""
+      : "Enter a valid email address",
+  password:
+    password === ""
+      ? "Create a password"
+      : password.length < 8
+      ? "Use at least 8 characters"
+      : "",
+  rePassword:
+    rePassword === ""
+      ? "Re-enter your password"
+      : rePassword !== password
+      ? "Passwords don't match"
+      : "",
+  gender: gender === "" ? "Please select your gender" : "",
+});
 
 function Register(props) {
-  const [firstname, setFirstname] = useState("");
-  const [lastname, setLastname] = useState("");
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [rePassword, setRePassword] = useState("");
-  const [gender, setGender] = useState("male");
-  const [wrongPassword, setWrongPassword] = useState(false);
-  const [allFieldsNeeded, setAllFieldsNeeded] = useState(false);
-  const [weakPassword, setWeakPassword] = useState(false);
+  const [values, setValues] = useState({
+    firstname: "",
+    lastname: "",
+    username: "",
+    email: "",
+    password: "",
+    rePassword: "",
+    //no default: the user has to pick one of the gender options
+    gender: "",
+  });
+  //fields the user has left (or tried to submit), so errors show only then
+  const [touched, setTouched] = useState({});
   const [errMsg, setErrMsg] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const errors = validate(values);
+  const errorFor = (name) => (touched[name] ? errors[name] : "");
+
+  const setValue = (name) => (event) =>
+    setValues((prev) => ({ ...prev, [name]: event.target.value }));
+  const touch = (name) => () =>
+    setTouched((prev) => ({ ...prev, [name]: true }));
 
   //funciton trigger when user clicks the submit button
   const registerUser = async (event) => {
     event.preventDefault();
-    if (password !== rePassword) {
-      setWrongPassword(true);
-    } else {
-      setWrongPassword(false);
-      if (
-        firstname !== "" &&
-        lastname !== "" &&
-        username !== "" &&
-        email !== "" &&
-        password !== "" &&
-        password.length >= 8 &&
-        rePassword !== ""
-      ) {
-        setAllFieldsNeeded(false);
-        const userDetails = {
-          firstname,
-          lastname,
-          username,
-          email,
-          password,
-          gender,
-        };
-        const url = `${API_URL}/register`;
+    setTouched({
+      firstname: true,
+      lastname: true,
+      username: true,
+      email: true,
+      password: true,
+      rePassword: true,
+      gender: true,
+    });
+    if (Object.values(errors).some((message) => message !== "")) return;
 
-        const options = {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(userDetails),
-        };
+    const { firstname, lastname, username, email, password, gender } = values;
+    const userDetails = {
+      firstname: firstname.trim(),
+      lastname: lastname.trim(),
+      username: username.trim(),
+      email: email.trim(),
+      password,
+      gender,
+    };
+    const url = `${API_URL}/register`;
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(userDetails),
+    };
 
-        const response = await fetch(url, options);
-        if (response.ok) {
-          setErrMsg("");
-          const { history } = props;
-          history.replace("/login");
-        } else {
-          const responseData = await response.text();
-          setErrMsg(responseData);
-        }
-      } else {
-        setAllFieldsNeeded(true);
+    setSubmitting(true);
+    setErrMsg("");
+    try {
+      const response = await fetch(url, options);
+      if (response.ok) {
+        const { history } = props;
+        history.replace("/login");
+        return;
       }
+      setErrMsg(await response.text());
+    } catch (error) {
+      setErrMsg("Could not reach the server. Please try again.");
     }
+    setSubmitting(false);
   };
 
-  //check the password length is greater than equal to 8
-  const checkPasswordStrength = () => {
-    if (password.length >= 8) {
-      setWeakPassword(false);
-    } else {
-      setWeakPassword(true);
-    }
+  //one labelled input with an icon and its error message
+  const renderField = ({
+    name,
+    label,
+    icon: Icon,
+    type = "text",
+    placeholder,
+    autoComplete,
+    hint,
+    passwordToggle = false,
+  }) => {
+    const error = errorFor(name);
+    const id = `register-${name}`;
+    return (
+      <div className={`auth-field ${error ? "has-error" : ""}`}>
+        <label className="auth-label" htmlFor={id}>
+          {label}
+        </label>
+        <div className="auth-input-wrap">
+          <Icon aria-hidden="true" />
+          <input
+            id={id}
+            className="auth-input"
+            type={passwordToggle ? (showPassword ? "text" : "password") : type}
+            placeholder={placeholder}
+            autoComplete={autoComplete}
+            value={values[name]}
+            onChange={setValue(name)}
+            onBlur={touch(name)}
+            aria-invalid={Boolean(error)}
+          />
+          {passwordToggle && (
+            <button
+              type="button"
+              className="auth-eye-button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <FiEyeOff /> : <FiEye />}
+            </button>
+          )}
+        </div>
+        {error ? (
+          <p className="auth-field-error">{error}</p>
+        ) : (
+          hint && <p className="auth-hint">{hint}</p>
+        )}
+      </div>
+    );
   };
-
-  //variable used to display password icon
-  const passwordInputIcon = showPassword ? (
-    <GoEye size={25} />
-  ) : (
-    <GoEyeClosed size={25} />
-  );
 
   return (
-    <section className="register-main-container">
-      <div className="logo-container">
-        <img
-          src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722442571/restaurant_logo_spicy_craving_fsxrpn.jpg"
-          alt="restaurant_logo"
-          className="website-logo"
-        />
-        <h1 className="website-name">Spicy Cravings</h1>
-      </div>
-      <div className="register-card">
-        <h1 className="register-heading">
-          Register with Spicy Cravings to get personalized offers
-        </h1>
-        <form className="register-form-container" onSubmit={registerUser}>
-          <div className="first-lastname-container">
-            <input
-              type="text"
-              className="user-input"
-              placeholder="firstname"
-              value={firstname}
-              onChange={(e) => setFirstname(e.target.value)}
-            />
-            <input
-              type="text"
-              className="user-input"
-              placeholder="lastname"
-              value={lastname}
-              onChange={(e) => setLastname(e.target.value)}
-            />
+    <AuthLayout
+      title="Create your account"
+      subtitle="Register with Spicy Cravings to get personalized offers."
+    >
+      <form className="auth-form" onSubmit={registerUser} noValidate>
+        <div className="auth-row">
+          {renderField({
+            name: "firstname",
+            label: "First name",
+            icon: FiUser,
+            placeholder: "First name",
+            autoComplete: "given-name",
+          })}
+          {renderField({
+            name: "lastname",
+            label: "Last name",
+            icon: FiUser,
+            placeholder: "Last name",
+            autoComplete: "family-name",
+          })}
+        </div>
+        <div className="auth-row">
+          {renderField({
+            name: "username",
+            label: "Username",
+            icon: FiAtSign,
+            placeholder: "Pick a username",
+            autoComplete: "username",
+          })}
+          {renderField({
+            name: "email",
+            label: "Email",
+            icon: FiMail,
+            type: "email",
+            placeholder: "you@example.com",
+            autoComplete: "email",
+          })}
+        </div>
+        <div className="auth-row">
+          {renderField({
+            name: "password",
+            label: "Password",
+            icon: FiLock,
+            placeholder: "Create a password",
+            autoComplete: "new-password",
+            hint: "At least 8 characters",
+            passwordToggle: true,
+          })}
+          {renderField({
+            name: "rePassword",
+            label: "Confirm password",
+            icon: FiLock,
+            type: "password",
+            placeholder: "Re-enter password",
+            autoComplete: "new-password",
+          })}
+        </div>
+        <fieldset className="auth-choice-group">
+          <legend>Gender</legend>
+          <div className="auth-choices">
+            {genderOptions.map(({ value, label }) => (
+              <div key={value} className="auth-choice">
+                <input
+                  type="radio"
+                  name="gender"
+                  id={`gender-${value}`}
+                  value={value}
+                  checked={values.gender === value}
+                  onChange={(e) => {
+                    setValue("gender")(e);
+                    touch("gender")();
+                  }}
+                />
+                <label htmlFor={`gender-${value}`}>{label}</label>
+              </div>
+            ))}
           </div>
-          <div className="input-container">
-            <input
-              type="text"
-              className="user-input"
-              placeholder="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-            {errMsg === "" ? (
-              ""
-            ) : (
-              <p className="display-errorMsg errMsg-bg">*{errMsg}</p>
-            )}
-            <input
-              type="email"
-              className="user-input"
-              placeholder="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="input-container">
-            <div className="password-container">
-              <input
-                type={showPassword ? "text" : "password"}
-                className="user-input"
-                placeholder="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onBlur={checkPasswordStrength}
-              />
-              <button
-                className="show-password-icon-button"
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {passwordInputIcon}
-              </button>
-            </div>
-            {weakPassword && (
-              <p className="display-errorMsg errMsg-bg">
-                *minimum 8 characters needed!
-              </p>
-            )}
-            <input
-              type="password"
-              className="user-input"
-              placeholder="re-enter password"
-              value={rePassword}
-              onChange={(e) => setRePassword(e.target.value)}
-            />
-
-            {wrongPassword && (
-              <p className="display-errorMsg">
-                *Password Entered is Mismatched
-              </p>
-            )}
-            {allFieldsNeeded && (
-              <p className="display-errorMsg">
-                *All fields are mandatory to register
-              </p>
-            )}
-          </div>
-          <div className="gender-input-container">
-            <div className="gender-label-container">
-              <input
-                type="radio"
-                name="gender"
-                id="male"
-                value="male"
-                checked={gender === "male"}
-                onChange={(e) => setGender(e.target.value)}
-              />
-              <label htmlFor="male" className="gender-label">
-                Male
-              </label>
-            </div>
-            <div className="gender-label-container">
-              <input
-                type="radio"
-                name="gender"
-                id="female"
-                value="female"
-                checked={gender === "female"}
-                onChange={(e) => setGender(e.target.value)}
-              />
-              <label htmlFor="female" className="gender-label">
-                Female
-              </label>
-            </div>
-          </div>
-          <button className="register-button" type="submit">
-            Register
-          </button>
-        </form>
-        <GoogleSignIn text="signup_with" />
-        <p className="login-link">
-          Already have an account?
-          <Link to="/login" className="login-link-button">
-            Login
-          </Link>
-        </p>
-      </div>
-    </section>
+          {errorFor("gender") && (
+            <p className="auth-field-error">{errorFor("gender")}</p>
+          )}
+        </fieldset>
+        {errMsg !== "" && (
+          <p className="auth-alert" role="alert">
+            <FiAlertCircle aria-hidden="true" /> {errMsg}
+          </p>
+        )}
+        <button className="auth-submit" type="submit" disabled={submitting}>
+          {submitting ? (
+            "Creating account..."
+          ) : (
+            <>
+              Create account <FiArrowRight aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </form>
+      <GoogleSignIn text="signup_with" />
+      <p className="auth-switch">
+        Already have an account?
+        <Link to="/login">Login</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

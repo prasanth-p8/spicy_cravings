@@ -24,7 +24,7 @@ function App() {
         <ProtectedRoute exact path="/cart" component={Cart} />
         <ProtectedRoute exact path="/order-history" component={OrderHistory} />
         <Route exact path="/not-found" component={NotFound} />
-        <Redirect to="not-found" />
+        <Redirect to="/not-found" />
       </Switch>
     </CartProvider>
   );

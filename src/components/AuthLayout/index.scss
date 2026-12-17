@@ -1,0 +1,384 @@
+@import "../../App.scss";
+
+.auth-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 14px;
+  font-family: $primary_font;
+  color: $logo_bg_color;
+  background: radial-gradient(circle at 10% 10%, rgba($spicy_color, 0.12), transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba($cravings_color, 0.18), transparent 45%),
+    #fbf7ef;
+  p {
+    margin: 0;
+  }
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 30px 60px -28px rgba(6, 25, 31, 0.45);
+  animation: zoomIn 0.6s $ease_out both;
+  @media all and (min-width: 860px) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    min-height: 600px;
+  }
+}
+
+/* ---------- brand panel ---------- */
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 22px 20px;
+  color: #fff;
+  background: linear-gradient(160deg, rgba(6, 25, 31, 0.92), rgba(10, 37, 45, 0.85)),
+    url("../../../public/Assets/Images/Background/login-background-image.png") center / cover;
+  // warm glow in the corner
+  &::after {
+    content: "";
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    right: -120px;
+    bottom: -140px;
+    background: $spicy_gradient;
+    opacity: 0.45;
+    filter: blur(50px);
+    animation: blob 12s ease-in-out infinite;
+    pointer-events: none;
+  }
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+  .auth-brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    .website-logo {
+      margin: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba($cravings_color, 0.7);
+    }
+    .website-name {
+      font-family: $secondary_font;
+      font-size: 22px;
+      color: $cravings_color;
+    }
+  }
+  .auth-brand-tagline {
+    font-family: $secondary_font;
+    font-size: clamp(20px, 3vw, 34px);
+    line-height: 1.25;
+    span {
+      background: $spicy_gradient;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+  .auth-perks {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: $input_font;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .auth-perk-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: $cravings_color;
+      font-size: 17px;
+    }
+  }
+  @media all and (min-width: 860px) {
+    justify-content: space-between;
+    padding: 40px 38px;
+    .auth-brand-logo .website-logo {
+      width: 56px;
+      height: 56px;
+    }
+    .auth-brand-logo .website-name {
+      font-size: 26px;
+    }
+    .auth-perks {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+  }
+}
+
+/* ---------- form panel ---------- */
+.auth-form-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 26px 20px 28px;
+  @media all and (min-width: 500px) {
+    padding: 34px 40px;
+  }
+  @media all and (min-width: 860px) {
+    padding: 44px 52px;
+  }
+  .auth-title {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 30px);
+  }
+  .auth-subtitle {
+    margin-top: 6px;
+    font-family: $input_font;
+    font-size: 14px;
+    color: rgba($logo_bg_color, 0.6);
+  }
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.auth-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  @media all and (min-width: 460px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  .auth-label {
+    font-family: $input_font;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba($logo_bg_color, 0.8);
+  }
+  .auth-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 12px;
+    border: 1.5px solid rgba($logo_bg_color, 0.15);
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    &:focus-within {
+      border-color: $cravings_color;
+      box-shadow: 0 0 0 3px rgba($cravings_color, 0.22);
+    }
+    > svg {
+      flex-shrink: 0;
+      font-size: 17px;
+      color: rgba($logo_bg_color, 0.45);
+    }
+  }
+  &.has-error .auth-input-wrap {
+    border-color: $spicy_color;
+    background: #fffafa;
+  }
+  .auth-input {
+    flex-grow: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: $logo_bg_color;
+    font-family: $input_font;
+    font-size: 15px;
+    &::placeholder {
+      color: rgba($logo_bg_color, 0.4);
+    }
+  }
+  .auth-eye-button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba($logo_bg_color, 0.55);
+    font-size: 17px;
+    cursor: pointer;
+    &:hover {
+      background: rgba($logo_bg_color, 0.06);
+      color: $logo_bg_color;
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+    }
+  }
+  .auth-hint {
+    font-family: $input_font;
+    font-size: 12px;
+    color: rgba($logo_bg_color, 0.5);
+  }
+  .auth-field-error {
+    font-family: $input_font;
+    font-size: 12px;
+    font-weight: 600;
+    color: $spicy_color;
+  }
+}
+
+// choice pills (gender)
+.auth-choice-group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-family: $input_font;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba($logo_bg_color, 0.8);
+  }
+  .auth-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .auth-choice {
+    position: relative;
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 16px;
+      border: 1.5px solid rgba($logo_bg_color, 0.15);
+      border-radius: 999px;
+      font-family: $input_font;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+      &:hover {
+        border-color: $cravings_color;
+      }
+    }
+    input:checked + label {
+      border-color: $spicy_color;
+      background: rgba($spicy_color, 0.08);
+      color: $spicy_color;
+    }
+    input:focus-visible + label {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+  .auth-field-error {
+    margin-top: 6px;
+    font-family: $input_font;
+    font-size: 12px;
+    font-weight: 600;
+    color: $spicy_color;
+  }
+}
+
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba($spicy_color, 0.08);
+  border: 1px solid rgba($spicy_color, 0.25);
+  color: $spicy_color;
+  font-family: $input_font;
+  font-size: 13px;
+  font-weight: 600;
+  animation: shake 0.45s ease both;
+  svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 15px;
+  }
+}
+
+.auth-submit {
+  @include gradient-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  margin-top: 4px;
+  border-radius: 14px;
+  font-family: $primary_font;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+  }
+  &:focus-visible {
+    outline: 2px solid $cravings_color;
+    outline-offset: 3px;
+  }
+}
+
+// .auth-page p resets margins, so this needs the page class to win
+.auth-page .auth-switch {
+  margin-top: 18px;
+  text-align: center;
+  font-family: $input_font;
+  font-size: 14px;
+  color: rgba($logo_bg_color, 0.65);
+  a {
+    margin-left: 4px;
+    color: $spicy_color;
+    font-weight: 700;
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

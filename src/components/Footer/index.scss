@@ -1,78 +1,16 @@
 @import "../../App.scss";
 
 .footer-main-container {
-  font-family: $primary_font;
-  padding: 20px;
-  .footer-list {
-    padding-left: 0;
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    .footer-nav-list {
-      display: flex;
-      flex-direction: column;
-      width: 130px;
-      margin-right: 20px;
-      margin-bottom: 20px;
-      .footer-list-link {
-        text-decoration: none;
-        color: #000;
-      }
-      .footer-list-link:hover {
-        text-decoration: underline;
-      }
-      .footer-social-media-container {
-        display: flex;
-        align-items: center;
-        .instagram-link {
-          text-decoration: none;
-          color: #000;
-        }
-        .instagram-link:hover {
-          text-decoration: underline;
-        }
-        .footer-icons {
-          margin-right: 15px;
-        }
-      }
-    }
-    .footer-conclusion {
-      width: 245px;
-    }
-  }
-  @media all and (min-width: 900px) {
-    .footer-list {
-      justify-content: space-around;
-    }
-  }
-  .copyright-footer {
-    text-align: center;
-  }
-}
-
-@media all and (min-width: 500px) {
-  .footer-main-container {
-    padding-left: 40px;
-    padding-right: 40px;
-  }
-}
-@media all and (min-width: 900px) {
-  .footer-main-container {
-    padding-left: 60px;
-    padding-right: 60px;
-  }
-}
-
-/* ---------- animated look ---------- */
-.footer-main-container {
   position: relative;
+  overflow: hidden;
   margin-top: 60px;
-  padding-top: 40px;
+  padding: 44px 20px 0;
+  font-family: $primary_font;
   color: #e9e4d8;
-  background: radial-gradient(circle at 10% 0%, rgba($spicy_color, 0.25), transparent 40%),
-    radial-gradient(circle at 90% 100%, rgba($cravings_color, 0.2), transparent 45%),
+  background: radial-gradient(circle at 8% 0%, rgba($spicy_color, 0.22), transparent 40%),
+    radial-gradient(circle at 92% 100%, rgba($cravings_color, 0.18), transparent 45%),
     linear-gradient(160deg, #06191f, $logo_bg_color 60%, #0f3440);
+  // moving spicy line along the top edge
   &::before {
     content: "";
     position: absolute;
@@ -84,42 +22,199 @@
     background-size: 200% 100%;
     animation: gradientShift 6s ease infinite;
   }
-  .footer-list {
-    .footer-nav-list {
-      gap: 6px;
-      p:first-child {
-        color: $cravings_color;
-        font-weight: 700;
-        letter-spacing: 1px;
-      }
-      .footer-list-link,
-      .footer-social-media-container .instagram-link {
-        position: relative;
-        width: fit-content;
-        color: #e9e4d8;
-        transition: color 0.25s ease, transform 0.25s ease;
-        &:hover {
-          color: $cravings_color;
-          text-decoration: none;
-          transform: translateX(4px);
-        }
-      }
-      .footer-social-media-container {
-        margin-bottom: 6px;
-        .footer-icons {
-          transition: transform 0.4s $ease_spring;
-        }
-        &:hover .footer-icons {
-          transform: translateY(-3px) rotate(-8deg) scale(1.12);
-        }
-      }
+  p {
+    margin: 0;
+  }
+  @media all and (min-width: 500px) {
+    padding: 52px 40px 0;
+  }
+  @media all and (min-width: 900px) {
+    padding: 60px 60px 0;
+  }
+}
+
+.footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 20px;
+  @media all and (min-width: 900px) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 40px;
+  }
+}
+
+/* brand column: full width on phones */
+.footer-brand {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  @media all and (min-width: 900px) {
+    grid-column: auto;
+  }
+  .footer-brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    .website-logo {
+      margin: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba($cravings_color, 0.6);
     }
   }
-  .copyright-footer {
-    margin: 10px 0 0 0;
-    padding: 16px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    color: #b9b3a6;
+  .footer-brand-name {
+    font-family: $secondary_font;
+    font-size: 24px;
+    color: $cravings_color;
+    white-space: nowrap;
+  }
+  .footer-tagline {
+    max-width: 300px;
+    font-family: $input_font;
     font-size: 14px;
+    line-height: 1.6;
+    color: rgba(233, 228, 216, 0.75);
+  }
+  .footer-order-button {
+    @include gradient-button;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    svg {
+      transition: transform 0.25s ease;
+    }
+    &:hover svg {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.footer-heading {
+  position: relative;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: $cravings_color;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 32px;
+    height: 2px;
+    border-radius: 2px;
+    background: $spicy_gradient;
+  }
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-list-link,
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  color: rgba(233, 228, 216, 0.85);
+  font-family: $input_font;
+  font-size: 14px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 0.25s ease, transform 0.25s ease;
+  &:hover {
+    color: $cravings_color;
+    transform: translateX(3px);
+  }
+  &:focus-visible {
+    outline: 2px solid $cravings_color;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* contact: full width on phones so the email fits on one line */
+.footer-contact {
+  grid-column: 1 / -1;
+  @media all and (min-width: 900px) {
+    grid-column: auto;
+  }
+  .footer-contact-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: $cravings_color;
+    font-size: 16px;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .footer-contact-link:hover .footer-contact-icon {
+    background: $spicy_gradient;
+    border-color: transparent;
+    color: #fff;
+  }
+}
+
+.footer-bottom {
+  max-width: 1180px;
+  margin: 36px auto 0;
+  padding: 18px 0 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  .copyright-footer {
+    font-family: $input_font;
+    font-size: 13px;
+    color: #b9b3a6;
+  }
+  .footer-top-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: transparent;
+    color: #e9e4d8;
+    font-family: $input_font;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: $cravings_color;
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+    }
   }
 }

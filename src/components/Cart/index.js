@@ -1,10 +1,20 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import CartContext from "../CartContext";
 import { Link } from "react-router-dom";
 import CartSummary from "../CartSummary";
 import Header from "../Header";
 import Footer from "../Footer";
-import { IoCloseSharp } from "react-icons/io5";
+import { FaHeart } from "react-icons/fa";
+import {
+  FiMinus,
+  FiPlus,
+  FiTrash2,
+  FiX,
+  FiCalendar,
+  FiClock,
+  FiPlusCircle,
+  FiChevronRight,
+} from "react-icons/fi";
 import { MdOutlineRemoveShoppingCart } from "react-icons/md";
 import { IoClose } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
@@ -72,6 +82,16 @@ function Cart() {
     setOrderResponse(false);
   };
 
+  //Esc closes the thank you popup
+  useEffect(() => {
+    if (!orderResponse) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setOrderResponse(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [orderResponse]);
+
   return (
     <>
       <Header />
@@ -81,7 +101,7 @@ function Cart() {
         </h1>
         {cart.length !== 0 && (
           <div className="cart-header-container">
-            <Link to="menu" className="back-to-menu-link">
+            <Link to="/menu" className="back-to-menu-link">
               <IoIosArrowBack size={25} />
               <p>Back to Menu</p>
             </Link>
@@ -96,7 +116,7 @@ function Cart() {
         )}
         {cart.length !== 0 ? (
           <>
-            <ul className="cart-item-list">
+            <ul className="cart-item-list" aria-label="Dishes in your cart">
               {cart.map((item, index) => {
                 const {
                   id,
@@ -129,73 +149,89 @@ function Cart() {
                 return (
                   <li
                     key={id}
-                    className="main-each-cart-item reveal"
+                    className="cart-row reveal"
                     style={{ "--reveal-delay": `${Math.min(index, 6) * 0.08}s` }}
                   >
-                    <button
-                      className="button cart-item-delete-button"
-                      onClick={() => removeTheCartItem(id)}
-                    >
-                      <IoCloseSharp size={30} />
-                    </button>
-                    <div className="each-cart-item">
+                    <div className="cart-row-thumb">
+                      <img src={imgUrl} alt="" className="cart-row-img" />
                       <img
                         src={foodLabelImg}
                         alt={foodLabel}
-                        className="food-label-img"
+                        title={foodLabel}
+                        className="cart-row-label"
                       />
-                      {mustTry === "Yes" && (
-                        <img
-                          title="best seller dish"
-                          src="https://res.cloudinary.com/dlefoxknm/image/upload/v1724785710/best_seller_heart_ktx7bg.png"
-                          alt="must try dish"
-                          className="must-try-dish-img"
-                        />
-                      )}
-                      <div className="item-img-container">
-                        <img src={imgUrl} alt={itemName} className="item-img" />
-                      </div>
-                      <div className="cart-item-details-container">
-                        <div className="cart-item-container">
-                          <p className="cart-item-label">Item:</p>
-                          <p className="cart-item-value ">{itemName}</p>
-                        </div>
-                        <div className="cart-item-container">
-                          <p className="cart-item-label">Price:</p>
-                          <p className="cart-item-value">&#8377; {price}</p>
-                        </div>
-                        <div className="cart-item-container">
-                          <p className="cart-item-label">Quantity:</p>
-                          <div className="item-quantity-container">
-                            <button
-                              className="button quantity-button"
-                              onClick={() => decreaseQuantityCart(id)}
-                            >
-                              -
-                            </button>
-                            <p key={quantity} className="item-quantity">
-                              {quantity}
-                            </p>
-                            <button
-                              className="button quantity-button"
-                              onClick={() => increaseQuantityCart(id)}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                        <div className="cart-item-container">
-                          <p className="cart-item-label">Subtotal:</p>
-                          <p className="cart-item-value">
-                            &#8377; {price * quantity}
-                          </p>
-                        </div>
-                      </div>
                     </div>
+                    <div className="cart-row-info">
+                      <p className="cart-row-name">{itemName}</p>
+                      <p className="cart-row-price">
+                        &#8377; {price} <span>each</span>
+                      </p>
+                      {mustTry === "Yes" && (
+                        <span className="cart-row-bestseller">
+                          <FaHeart aria-hidden="true" /> Bestseller
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className="cart-row-qty"
+                      role="group"
+                      aria-label={`Quantity of ${itemName}`}
+                    >
+                      {/* at 1, minus removes the dish, so it shows a bin */}
+                      <button
+                        type="button"
+                        className={`cart-qty-button ${
+                          quantity === 1 ? "cart-qty-remove" : ""
+                        }`}
+                        onClick={() => decreaseQuantityCart(id)}
+                        aria-label={
+                          quantity === 1
+                            ? `Remove ${itemName}`
+                            : `Decrease ${itemName}`
+                        }
+                      >
+                        {quantity === 1 ? <FiTrash2 /> : <FiMinus />}
+                      </button>
+                      <span key={quantity} className="cart-qty-value">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        className="cart-qty-button"
+                        onClick={() => increaseQuantityCart(id)}
+                        aria-label={`Increase ${itemName}`}
+                      >
+                        <FiPlus />
+                      </button>
+                    </div>
+                    <p className="cart-row-subtotal">
+                      &#8377; {price * quantity}
+                    </p>
+                    <button
+                      type="button"
+                      className="cart-row-remove"
+                      onClick={() => removeTheCartItem(id)}
+                      aria-label={`Remove ${itemName} from cart`}
+                      title="Remove"
+                    >
+                      <FiX />
+                    </button>
                   </li>
                 );
               })}
             </ul>
+            <Link to="/menu" className="cart-add-more">
+              <span className="cart-add-more-icon" aria-hidden="true">
+                <FiPlusCircle />
+              </span>
+              <span className="cart-add-more-text">
+                <span className="cart-add-more-title">Add more items</span>
+                <span className="cart-add-more-subtitle">
+                  Hungry for more? Pick something from the menu
+                </span>
+              </span>
+              <FiChevronRight className="cart-add-more-arrow" aria-hidden="true" />
+            </Link>
             <CartSummary showOrderResponse={showOrderResponse} />
           </>
         ) : (
@@ -209,51 +245,74 @@ function Cart() {
               <button className="button empty-cart-button">Explore Menu</button>
             </Link>
             {orderResponse && (
-              <div className="order-response-container">
-                <div className="order-response-sub-container">
+              <div
+                className="order-response-container"
+                onClick={(event) =>
+                  event.target === event.currentTarget && closeOrderResponse()
+                }
+              >
+                <div
+                  className="order-response-sub-container"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="order-thanks-title"
+                >
                   <div className="order-response-top-container">
                     <button
-                      className="button order-res-close-button"
+                      type="button"
+                      className="order-res-close-button"
                       onClick={closeOrderResponse}
+                      aria-label="Close"
                     >
-                      <IoClose size={30} color="#fff" />
+                      <IoClose />
                     </button>
-                    <h1 className="restaurant-heading">Spicy Cravings</h1>
-                    <hr className="order-res-horizontal-line" />
+                    <p className="restaurant-heading">Spicy Cravings</p>
                     <div className="order-response-bg-img-container">
                       <img
                         src="https://res.cloudinary.com/dlefoxknm/image/upload/v1724781385/checked_lhp1dp.png"
-                        alt="thank you tick"
+                        alt=""
                         className="thank-you-tick-img"
                       />
                     </div>
-                    <p className="order-number">
-                      Order No: #{orderNumber}
-                    </p>
+                    <p className="order-placed-label">Order placed</p>
                   </div>
                   <div className="order-response-bottom-container">
+                    <p className="order-number">Order No. #{orderNumber}</p>
                     <p className="thank-you-username">
                       Thank you, {username[0].toUpperCase() + username.slice(1)}
                       !
                     </p>
-                    <h1 className="thanks-for-your-order">
-                      Thanks for your order
+                    <h1 id="order-thanks-title" className="thanks-for-your-order">
+                      Your order is on its way to the kitchen
                     </h1>
-
                     <div className="order-res-date-time-container">
-                      <div>
-                        <p className="date-time-title">Date</p>
-                        <p className="date-time-values">{formatDate}</p>
+                      <div className="date-time-box">
+                        <FiCalendar aria-hidden="true" />
+                        <div>
+                          <p className="date-time-title">Date</p>
+                          <p className="date-time-values">{formatDate}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="date-time-title">Time</p>
-                        <p className="date-time-values">{formatTime}</p>
+                      <div className="date-time-box">
+                        <FiClock aria-hidden="true" />
+                        <div>
+                          <p className="date-time-title">Time</p>
+                          <p className="date-time-values">{formatTime}</p>
+                        </div>
                       </div>
                     </div>
                     <p className="order-res-description">
                       We hope you enjoy our delicious food and have a wonderful
                       dining experience.
                     </p>
+                    <div className="order-res-actions">
+                      <Link to="/order-history" className="order-res-secondary">
+                        View my orders
+                      </Link>
+                      <Link to="/menu" className="order-res-primary">
+                        Back to menu
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>

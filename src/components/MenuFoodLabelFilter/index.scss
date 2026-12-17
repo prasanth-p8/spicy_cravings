@@ -13,47 +13,52 @@
       top: -900px;
       left: -900px;
     }
+    // the label is the toggle: ::before is the track, ::after is the knob.
+    // The knob is placed inside the label and slides with a transform, so it
+    // never leaves its track whatever the screen width.
     .food-label-input + label {
-      display: flex;
+      position: relative;
+      display: inline-flex;
       align-items: center;
+      cursor: pointer;
+      user-select: none;
     }
 
     .food-label-input + label::before {
       content: "";
-      position: relative;
+      flex-shrink: 0;
+      box-sizing: border-box;
       width: 60px;
-      height: 30px;
+      height: 32px;
       background-color: rgb(255, 255, 255);
       border: 3px solid rgb(68 142 64);
       margin-right: 10px;
       border-radius: 20px;
+      transition: background-color 0.25s ease;
     }
 
     .food-label-input + label::after {
       content: "";
-      width: 25px;
       position: absolute;
-      height: 24px;
+      top: 50%;
+      left: 5px;
+      width: 22px;
+      height: 22px;
       background-color: rgb(163, 163, 163);
-      border-radius: 20px;
-      margin-left: 5px;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      transition: transform 0.25s ease, background-color 0.25s ease;
     }
 
     .food-label-input:checked + label::after {
       background-color: rgb(68 142 64);
-      left: 50px;
+      transform: translate(28px, -50%);
     }
 
-    @media all and (min-width: 500px) {
-      .food-label-input:checked + label::after {
-        left: 70px;
-      }
-    }
-
-    @media all and (min-width: 900px) {
-      .food-label-input:checked + label::after {
-        left: 90px;
-      }
+    // keyboard users can see which toggle has focus
+    .food-label-input:focus-visible + label::before {
+      outline: 3px solid rgba(227, 167, 20, 0.7);
+      outline-offset: 2px;
     }
 
     .non-veg + label::before {

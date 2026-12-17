@@ -11,7 +11,7 @@ function MenuFoodLabelFilter({ filters, setFilters, filterFoodLabel }) {
         return {
           veg: name === "Veg",
           egg: name === "Egg",
-          nonVeg: name === "Non%20Veg",
+          nonVeg: name === "Non Veg",
         };
       } else {
         filterFoodLabel("");
@@ -53,7 +53,7 @@ function MenuFoodLabelFilter({ filters, setFilters, filterFoodLabel }) {
       <div className="foodlabel-checkbox-container">
         <input
           type="checkbox"
-          name="Non%20Veg"
+          name="Non Veg"
           id="nonVeg"
           checked={nonVeg}
           className="food-label-input non-veg"

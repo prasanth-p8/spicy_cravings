@@ -1,77 +1,199 @@
 @import "../../App.scss";
 
+// navy matches the picture's own background so it blends into the page
+$not_found_bg: #131e3a;
+
 .not-found-main-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
   min-height: 100vh;
-  background-color: #131e3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 20px 40px;
+  background: $not_found_bg;
   font-family: $primary_font;
-  .not-found-sub-container {
-    text-align: center;
-    max-width: 350px;
-    color: $cravings_color;
-    .not-found-image {
-      width: 80%;
-    }
-    @media all and (min-width: 500px) {
-      .not-found-image {
-        width: 90%;
-      }
-    }
-    @media all and (min-width: 900px) {
-      .not-found-image {
-        width: 100%;
-      }
-    }
+  color: #fff;
+  // warm glows in two corners
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.35;
+    pointer-events: none;
+    animation: blob 14s ease-in-out infinite;
   }
-  @media all and (min-width: 500px) {
-    .not-found-sub-container {
-      max-width: 450px;
-      .not-found-description {
-        font-size: 24px;
-      }
-      .not-found-go-home-button {
-        width: 150px;
-        font-size: 20px;
-        font-weight: 600;
-      }
-    }
+  &::before {
+    top: -200px;
+    left: -160px;
+    background: $spicy_color;
   }
-  @media all and (min-width: 900px) {
-    .not-found-sub-container {
-      max-width: 550px;
-      .not-found-description {
-        font-size: 28px;
-      }
+  &::after {
+    right: -180px;
+    bottom: -220px;
+    background: $cravings_color;
+    animation-delay: -7s;
+  }
+  // on narrow screens both glows sit at the bottom so they never reach the
+  // picture and show its square edge
+  @media all and (max-width: 699px) {
+    &::before,
+    &::after {
+      width: 340px;
+      height: 340px;
+    }
+    &::before {
+      top: auto;
+      bottom: -230px;
+      left: -190px;
+    }
+    &::after {
+      right: -190px;
+      bottom: -230px;
     }
   }
 }
 
-/* ---------- animated look ---------- */
-.not-found-main-container {
-  background: radial-gradient(circle at 50% 35%, #131e3a 45%, #0b1226);
-  .not-found-sub-container {
-    .not-found-image {
-      animation: zoomIn 0.8s $ease_out both, floatSlow 4.5s ease-in-out 1s infinite;
-      border-radius: 20px;
+.not-found-brand {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  animation: fadeInDown 0.6s $ease_out both;
+  .website-logo {
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba($cravings_color, 0.65);
+  }
+  span {
+    font-family: $secondary_font;
+    font-size: 20px;
+    color: $cravings_color;
+  }
+  @media all and (min-width: 900px) {
+    top: 26px;
+    left: 40px;
+  }
+}
+
+.not-found-sub-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  .not-found-image {
+    display: block;
+    width: min(100%, 440px);
+    animation: zoomIn 0.8s $ease_out both, floatSlow 4.5s ease-in-out 1s infinite;
+  }
+  .not-found-heading {
+    margin: 18px 0 10px;
+    font-size: clamp(24px, 5vw, 36px);
+    line-height: 1.25;
+    animation: fadeInUp 0.6s $ease_out 0.3s both;
+    span {
+      background: $spicy_gradient;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
-    h1 {
-      animation: fadeInUp 0.6s $ease_out 0.3s both;
+  }
+  .not-found-description {
+    max-width: 420px;
+    margin: 0;
+    font-family: $input_font;
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.72);
+    animation: fadeInUp 0.6s $ease_out 0.45s both;
+    @media all and (min-width: 500px) {
+      font-size: 16px;
     }
-    .not-found-description {
-      color: #f3d98b;
-      animation: fadeInUp 0.6s $ease_out 0.45s both;
+  }
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+  animation: fadeInUp 0.6s $ease_out 0.6s both;
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 3px;
     }
+  }
+  .not-found-primary {
+    @include gradient-button;
+  }
+  .not-found-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    transition: background 0.25s ease, border-color 0.25s ease;
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: $cravings_color;
+    }
+  }
+  // two full-width buttons on small phones
+  @media all and (max-width: 400px) {
+    width: 100%;
+    flex-direction: column;
     a {
-      display: inline-block;
-      animation: fadeInUp 0.6s $ease_out 0.6s both;
+      width: 100%;
+      box-sizing: border-box;
     }
-    .not-found-go-home-button {
-      font-weight: 700;
-      animation: pulseGlow 2.2s ease-in-out 1.4s infinite;
-      @include gradient-button;
-    }
+  }
+}
+
+.not-found-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: $input_font;
+  font-size: 14px;
+  cursor: pointer;
+  animation: fadeIn 0.6s ease 0.8s both;
+  transition: color 0.2s ease;
+  &:hover {
+    color: $cravings_color;
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid $cravings_color;
   }
 }

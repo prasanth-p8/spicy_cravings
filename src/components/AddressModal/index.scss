@@ -1,0 +1,300 @@
+@import "../../App.scss";
+
+.address-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 25, 31, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 10;
+  animation: fadeIn 0.25s ease both;
+}
+
+.address-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  font-family: $input_font;
+  color: $logo_bg_color;
+  box-shadow: $card_shadow_hover;
+  animation: zoomIn 0.3s $ease_out both;
+
+  .address-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    h2 {
+      margin: 0;
+      font-family: $primary_font;
+      font-size: 20px;
+    }
+    .address-modal-close {
+      font-size: 26px;
+      cursor: pointer;
+      transition: transform 0.35s $ease_spring, color 0.2s ease;
+      &:hover {
+        transform: rotate(90deg);
+        color: $spicy_color;
+      }
+    }
+  }
+}
+
+/* ---------- saved addresses ---------- */
+.saved-address-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-address-item {
+  display: flex;
+  flex-wrap: wrap; // the delete confirmation goes on its own line
+  align-items: stretch;
+  border: 1.5px solid #00000020;
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  &:hover {
+    border-color: $cravings_color;
+  }
+  &.selected {
+    border-color: $theme_color;
+    background: rgba($theme_color, 0.07);
+  }
+  .saved-address-select {
+    flex-grow: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+  }
+  .saved-address-icon {
+    flex-shrink: 0;
+    margin-top: 3px;
+    font-size: 18px;
+    color: $spicy_color;
+  }
+  .saved-address-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .saved-address-tag {
+    font-weight: 700;
+  }
+  .saved-address-line {
+    font-size: 14px;
+    color: #00000099;
+    word-break: break-word;
+  }
+  .saved-address-pin {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: $theme_color;
+  }
+  .saved-address-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-right: 6px;
+  }
+  .saved-address-action {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    color: #00000060;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .saved-address-edit:hover {
+    color: $theme_color;
+    background: rgba($theme_color, 0.1);
+  }
+  .saved-address-delete:hover {
+    color: $spicy_color;
+    background: rgba($spicy_color, 0.1);
+  }
+}
+
+.address-modal .add-address-button {
+  width: 100%;
+  height: 44px;
+  font-size: 16px;
+  background: $spicy_gradient;
+  color: #fff;
+}
+
+/* ---------- new address form ---------- */
+.address-modal .address-form {
+  display: flex;
+  flex-direction: column;
+
+  .use-location-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    border: 1.5px dashed $theme_color;
+    border-radius: 10px;
+    background: rgba($theme_color, 0.08);
+    color: $theme_color;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    &:hover:not(:disabled) {
+      background: rgba($theme_color, 0.16);
+    }
+    &:disabled {
+      cursor: progress;
+      opacity: 0.75;
+    }
+  }
+
+  .address-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: #00000070;
+    &::before,
+    &::after {
+      content: "";
+      flex-grow: 1;
+      height: 1px;
+      background: #00000020;
+    }
+  }
+
+  .address-label {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .address-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1.5px solid #00000030;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s ease;
+    &:focus {
+      border-color: $cravings_color;
+    }
+  }
+
+  .address-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 10px 0;
+    font-size: 12px;
+    color: #00000080;
+  }
+
+  .address-tag-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .address-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1.5px solid #00000030;
+    border-radius: 20px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    &:hover {
+      border-color: $cravings_color;
+    }
+    &.active {
+      border-color: $spicy_color;
+      background: rgba($spicy_color, 0.08);
+      color: $spicy_color;
+      font-weight: 700;
+    }
+  }
+
+  .custom-tag-input {
+    margin-top: 10px;
+  }
+
+  .address-message {
+    margin: 10px 0 0 0;
+    font-size: 14px;
+    color: $spicy_color;
+  }
+
+  .address-form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+    .button {
+      width: auto;
+      height: 44px;
+      padding: 0 18px;
+      font-size: 16px;
+    }
+    .address-save-button {
+      background: $spicy_gradient;
+      color: #fff;
+    }
+    .address-cancel-button {
+      background: #00000012;
+      color: $logo_bg_color;
+    }
+  }
+}
+
+/* delete confirmation inside a saved address row */
+.saved-address-item {
+  // keep the address and its buttons on the first line now that rows wrap
+  .saved-address-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .delete-address-confirm {
+    flex: 0 0 calc(100% - 16px);
+    margin: 0 8px 8px;
+  }
+}

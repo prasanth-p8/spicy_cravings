@@ -4,12 +4,13 @@ import { Link } from "react-router-dom";
 import { MdOutlineDining, MdOutlineDeliveryDining } from "react-icons/md";
 import { IoFastFoodOutline } from "react-icons/io5";
 import { TfiGift } from "react-icons/tfi";
-import { FaStar } from "react-icons/fa";
+import { FaStar, FaArrowRight, FaQuoteLeft } from "react-icons/fa";
 import Header from "../Header";
 import Footer from "../Footer";
 import "./index.scss";
 import FailureView from "../FailureView";
 import LoadingView from "../LoadingView";
+import { menuCategories } from "../MenuSlider";
 import { API_URL } from "../../config";
 
 const apiConstants = {
@@ -18,6 +19,33 @@ const apiConstants = {
   success: "SUCCESS",
   failure: "FAILURE",
 };
+
+const services = [
+  {
+    icon: MdOutlineDining,
+    title: "Dining",
+    text: "Delight your dining with our flavors and presentation",
+  },
+  {
+    icon: MdOutlineDeliveryDining,
+    title: "Fast delivery",
+    text: "We deliver your order promptly to your door",
+  },
+  {
+    icon: IoFastFoodOutline,
+    title: "Online ordering",
+    text: "Explore menu & order with ease using our Online Ordering",
+  },
+  {
+    icon: TfiGift,
+    title: "Gift cards",
+    text: "Giving the gift of exceptional dining with Cravings Gift Cards",
+  },
+];
+
+// "rajini" -> "Rajini"
+const capitalize = (text) =>
+  text ? text[0].toUpperCase() + text.slice(1) : "";
 
 function Home() {
   const [apiStatus, setApiStatus] = useState({
@@ -42,20 +70,29 @@ function Home() {
       },
     };
 
-    const response = await fetch(url, options);
+    //a network error (server down, no internet) shows the retry screen
+    //instead of leaving the page stuck on loading
+    try {
+      const response = await fetch(url, options);
 
-    if (response.ok) {
-      const responseData = await response.json();
+      if (response.ok) {
+        const responseData = await response.json();
 
-      setApiStatus({
-        status: apiConstants.success,
-        data: responseData,
-      });
-    } else {
-      const responseData = await response.text();
+        setApiStatus({
+          status: apiConstants.success,
+          data: responseData,
+        });
+      } else {
+        const responseData = await response.text();
+        setApiStatus({
+          status: apiConstants.failure,
+          data: responseData,
+        });
+      }
+    } catch (error) {
       setApiStatus({
         status: apiConstants.failure,
-        data: responseData,
+        data: null,
       });
     }
   };
@@ -69,111 +106,112 @@ function Home() {
     const { data } = apiStatus;
 
     localStorage.setItem("user_details", JSON.stringify(data));
+    const firstName = capitalize(data && data.username);
     return (
       <>
         <Header />
         <div className="home-main-container">
+          {/* banner */}
           <section className="home-banner-section">
             <div className="banner-section-content">
+              {firstName && (
+                <p className="home-greeting">Hi {firstName}, hungry? 👋</p>
+              )}
               <h1>
-                Dive into Delights Of Delectable
+                Dive into Delights Of Delectable{" "}
                 <span className="text-highlight">Food</span>
               </h1>
               <p className="banner-section-description">
                 Where Each Plate Weaves a Story of Culinary Mastery and
                 Passionate Craftsmanship
               </p>
-              <Link to="/menu" className="home-navgivate-button">
-                Order Now
+              <div className="home-banner-buttons">
+                <Link to="/menu" className="home-primary-button">
+                  Order Now <FaArrowRight aria-hidden="true" />
+                </Link>
+                <Link to="/about" className="home-secondary-button">
+                  Our story
+                </Link>
+              </div>
+              <div className="home-banner-rating">
+                <FaStar aria-hidden="true" />
+                <strong>4.9</strong>
+                <span>from 1.6k reviews</span>
+              </div>
+            </div>
+            <div className="banner-image-wrap">
+              <img
+                src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722361938/Banner_Image_rsu5sh.png"
+                alt="A plate of our food"
+                className="banner-image"
+              />
+            </div>
+          </section>
+
+          {/* categories */}
+          <section className="customer-favorites-section">
+            <div className="home-section-header reveal">
+              <div>
+                <p className="section-heading">Customers favorites</p>
+                <h2 className="section-sub-heading">Popular Categories</h2>
+              </div>
+              <Link to="/menu" className="home-see-all">
+                See full menu <FaArrowRight aria-hidden="true" />
               </Link>
             </div>
-            <img
-              src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722361938/Banner_Image_rsu5sh.png"
-              alt="banner"
-              className="banner-image"
-            />
-          </section>
-          <section className="customer-favorites-section">
-            <p className="section-heading reveal">CUSTOMERS FAVORITES</p>
-            <h1 className="section-sub-heading reveal">Popular Categories</h1>
             <ul className="fav-item-list">
-              <Link
-                to="/menu"
-                className="fav-item reveal-zoom"
-                style={{ "--reveal-delay": "0.0s" }}
-              >
-                <img
-                  src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365670/burger_j57cys.png"
-                  alt="burger"
-                  className="item-img-bg"
-                />
-                <p className="fav-item-names">Burger</p>
-              </Link>
-              <Link
-                to="/menu"
-                className="fav-item reveal-zoom"
-                style={{ "--reveal-delay": "0.1s" }}
-              >
-                <img
-                  src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365671/sandwitch_ixudnv.png"
-                  alt="sandwich"
-                  className="item-img-bg"
-                />
-                <p className="fav-item-names">Sandwich</p>
-              </Link>
-              <Link
-                to="/menu"
-                className="fav-item reveal-zoom"
-                style={{ "--reveal-delay": "0.2s" }}
-              >
-                <img
-                  src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365671/dessert_py8wvz.png"
-                  alt="dessert"
-                  className="item-img-bg"
-                />
-                <p className="fav-item-names">Dessert</p>
-              </Link>
-              <Link
-                to="/menu"
-                className="fav-item reveal-zoom"
-                style={{ "--reveal-delay": "0.3s" }}
-              >
-                <img
-                  src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722365670/juice_nljk8m.png"
-                  alt="juice"
-                  className="item-img-bg"
-                />
-                <p className="fav-item-names">Juice</p>
-              </Link>
+              {menuCategories.map((category, index) => (
+                <li
+                  key={category.id}
+                  className="reveal-zoom"
+                  style={{ "--reveal-delay": `${Math.min(index, 7) * 0.06}s` }}
+                >
+                  <Link
+                    to={{ pathname: "/menu", state: { category: category.name } }}
+                    className="fav-item"
+                  >
+                    <span className="fav-item-img-wrap">
+                      <img
+                        src={category.imgUrl}
+                        alt=""
+                        className="item-img-bg"
+                        draggable={false}
+                      />
+                    </span>
+                    <span className="fav-item-names">{category.name}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </section>
+
+          {/* testimonial */}
           <section className="testimonials-section">
             <img
               src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722415478/Testimonials_Image_u2q72g.png"
-              alt="our best cheif"
+              alt="Our head chef"
               className="our-best-cheif reveal-left"
             />
             <div className="customer-feedback-content-container reveal-right">
-              <p className="section-heading">TESTIMONIALS</p>
-              <h1 className="section-sub-heading">
+              <p className="section-heading">Testimonials</p>
+              <h2 className="section-sub-heading">
                 What Our Customers Say About Us
-              </h1>
-              <p className="customer-feedback">
-                “I had the pleasure of dining at Spicy Cravings last night, and
+              </h2>
+              <blockquote className="customer-feedback">
+                <FaQuoteLeft className="customer-feedback-quote" aria-hidden="true" />
+                I had the pleasure of dining at Spicy Cravings last night, and
                 I'm still raving about the experience! The attention to detail
-                in presentation and service was impeccable”
-              </p>
+                in presentation and service was impeccable
+              </blockquote>
               <div className="customer-feedback-container">
                 <img
                   src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722415502/Mask_group_flfvrm.png"
-                  alt="customer"
+                  alt=""
                 />
                 <div>
-                  <h1 className="customer-feedback-heading">
-                    Customer Feedback
-                  </h1>
+                  <p className="customer-feedback-heading">Customer Feedback</p>
                   <div className="feedback-detail-container">
-                    <FaStar fill="#FFE605" size={24} />
+                    <FaStar aria-hidden="true" />
                     <p className="customer-rating">4.9</p>
                     <p className="rating-count">(1.6k Reviews)</p>
                   </div>
@@ -181,62 +219,37 @@ function Home() {
               </div>
             </div>
           </section>
+
+          {/* services */}
           <section className="service-section">
             <div className="service-section-main-content reveal-left">
-              <p className="section-heading">OUR STORY & SERVICES</p>
-              <h1 className="section-sub-heading">
+              <p className="section-heading">Our story & services</p>
+              <h2 className="section-sub-heading">
                 Our Culinary Journey & Services
-              </h1>
+              </h2>
               <p className="service-content-description">
                 Rooted in passion, we curate unforgettable dining experiences
                 and offer exceptional services, blending culinary artistry with
                 warm hospitality.
               </p>
-              <Link to="/about" className="home-navgivate-button">
-                Explore Now
+              <Link to="/about" className="home-primary-button">
+                Explore Now <FaArrowRight aria-hidden="true" />
               </Link>
             </div>
             <ul className="serivce-list">
-              <li
-                className="service-items reveal-zoom"
-                style={{ "--reveal-delay": "0.00s" }}
-              >
-                <MdOutlineDining size={45} />
-                <h1 className="service-heading">DINING</h1>
-                <p className="service-description">
-                  Delight your dining with our flavors and presentation
-                </p>
-              </li>
-              <li
-                className="service-items reveal-zoom"
-                style={{ "--reveal-delay": "0.12s" }}
-              >
-                <MdOutlineDeliveryDining size={45} />
-                <h1 className="service-heading">FAST DELIVERY</h1>
-                <p className="service-description">
-                  We deliver your order promptly to your door
-                </p>
-              </li>
-              <li
-                className="service-items reveal-zoom"
-                style={{ "--reveal-delay": "0.24s" }}
-              >
-                <IoFastFoodOutline size={45} />
-                <h1 className="service-heading">ONLINE ORDERING</h1>
-                <p className="service-description">
-                  Explore menu & order with ease using our Online Ordering
-                </p>
-              </li>
-              <li
-                className="service-items reveal-zoom"
-                style={{ "--reveal-delay": "0.36s" }}
-              >
-                <TfiGift size={45} />
-                <h1 className="service-heading">GIFT CARDS</h1>
-                <p className="service-description">
-                  Giving the gift of exceptional dining with Carving Gift Cards
-                </p>
-              </li>
+              {services.map(({ icon: Icon, title, text }, index) => (
+                <li
+                  key={title}
+                  className="service-items reveal-zoom"
+                  style={{ "--reveal-delay": `${index * 0.12}s` }}
+                >
+                  <span className="service-icon" aria-hidden="true">
+                    <Icon />
+                  </span>
+                  <h3 className="service-heading">{title}</h3>
+                  <p className="service-description">{text}</p>
+                </li>
+              ))}
             </ul>
           </section>
         </div>

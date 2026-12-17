@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link, Redirect } from "react-router-dom";
 import Cookies from "js-cookie";
-import { GoEye, GoEyeClosed } from "react-icons/go";
+import {
+  FiUser,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiAlertCircle,
+  FiArrowRight,
+} from "react-icons/fi";
 
-import "./index.scss";
 import { API_URL } from "../../config";
+import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
 
 function Login(props) {
@@ -14,23 +21,16 @@ function Login(props) {
   const [errMsgPassword, setErrMsgPassword] = useState(false);
   const [loginErrorMsg, setLoginErrorMsg] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   //showing error message if user lose focus on username input element
   const showErrorUsername = () => {
-    if (username === "") {
-      setErrMsgUsername(true);
-    } else {
-      setErrMsgUsername(false);
-    }
+    setErrMsgUsername(username.trim() === "");
   };
 
   //showing error message if user lose focus on password input element
   const showErrorPassword = () => {
-    if (password === "") {
-      setErrMsgPassword(true);
-    } else {
-      setErrMsgPassword(false);
-    }
+    setErrMsgPassword(password === "");
   };
 
   //function executes when user submits proper username & password
@@ -44,32 +44,34 @@ function Login(props) {
   //funciton trigger when user clicks the submit button
   const loginUser = async (event) => {
     event.preventDefault();
-    if (username !== "" && password !== "") {
-      const userDetails = {
-        username,
-        password,
-      };
+    //an empty field gets its message straight away
+    setErrMsgUsername(username.trim() === "");
+    setErrMsgPassword(password === "");
+    if (username.trim() === "" || password === "") return;
 
-      const url = `${API_URL}/login`;
+    const url = `${API_URL}/login`;
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, password }),
+    };
 
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(userDetails),
-      };
-
+    setSubmitting(true);
+    setLoginErrorMsg("");
+    try {
       const response = await fetch(url, options);
-
       if (response.ok) {
         const responseData = await response.json();
         onSubmit(responseData.jwtToken);
-      } else {
-        const responseData = await response.text();
-        setLoginErrorMsg(responseData);
+        return;
       }
+      setLoginErrorMsg(await response.text());
+    } catch (error) {
+      setLoginErrorMsg("Could not reach the server. Please try again.");
     }
+    setSubmitting(false);
   };
 
   //getting jwt token from Cookies
@@ -80,82 +82,85 @@ function Login(props) {
     return <Redirect to="/" />;
   }
 
-  //variable used to display password icon
-  const passwordInputIcon = showPassword ? (
-    <GoEye size={25} />
-  ) : (
-    <GoEyeClosed size={25} />
-  );
-
   return (
-    <section className="login-main-container">
-      <div className="logo-container">
-        <img
-          src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722442571/restaurant_logo_spicy_craving_fsxrpn.jpg"
-          alt="restaurant_logo"
-          className="website-logo"
-        />
-        <h1 className="website-name">Spicy Cravings</h1>
-      </div>
-      <div className="form-main-container">
-        <h1 className="welcome-back">Welcome Back...</h1>
-        <form onSubmit={loginUser} className="form-container">
-          <div className="input-container">
-            <label className="input-label">username</label>
+    <AuthLayout
+      title="Welcome back 👋"
+      subtitle="Log in to order your favourite dishes."
+    >
+      <form onSubmit={loginUser} className="auth-form" noValidate>
+        <div className={`auth-field ${errMsgUsername ? "has-error" : ""}`}>
+          <label className="auth-label" htmlFor="login-username">
+            Username
+          </label>
+          <div className="auth-input-wrap">
+            <FiUser aria-hidden="true" />
             <input
-              className="user-input"
+              id="login-username"
+              className="auth-input"
               type="text"
+              autoComplete="username"
               value={username}
-              placeholder="username"
+              placeholder="Enter your username"
               onChange={(e) => setUsername(e.target.value)}
               onBlur={showErrorUsername}
+              aria-invalid={errMsgUsername}
             />
-            {errMsgUsername && (
-              <p className="error-msg">*Enter your username</p>
-            )}
           </div>
-          <div className="input-container">
-            <label className="input-label">password</label>
-            <div className="password-container">
-              <input
-                className="user-input"
-                type={showPassword ? "text" : "password"}
-                placeholder="password"
-                onChange={(e) => setPassword(e.target.value)}
-                onBlur={showErrorPassword}
-                value={password}
-              />
-              <button
-                type="button"
-                className="show-password-icon-button"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {passwordInputIcon}
-              </button>
-            </div>
-
-            {errMsgPassword && (
-              <p className="error-msg">*Enter your password</p>
-            )}
-          </div>
-          {loginErrorMsg !== "" ? (
-            <p className="login-error-msg">*{loginErrorMsg}</p>
-          ) : (
-            ""
+          {errMsgUsername && (
+            <p className="auth-field-error">Enter your username</p>
           )}
-          <button className="login-button" type="submit">
-            Login
-          </button>
-          <p className="register-link">
-            Don't have an account?
-            <Link className="register-link-button" to="/register">
-              Register
-            </Link>
+        </div>
+        <div className={`auth-field ${errMsgPassword ? "has-error" : ""}`}>
+          <label className="auth-label" htmlFor="login-password">
+            Password
+          </label>
+          <div className="auth-input-wrap">
+            <FiLock aria-hidden="true" />
+            <input
+              id="login-password"
+              className="auth-input"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              onChange={(e) => setPassword(e.target.value)}
+              onBlur={showErrorPassword}
+              value={password}
+              aria-invalid={errMsgPassword}
+            />
+            <button
+              type="button"
+              className="auth-eye-button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <FiEyeOff /> : <FiEye />}
+            </button>
+          </div>
+          {errMsgPassword && (
+            <p className="auth-field-error">Enter your password</p>
+          )}
+        </div>
+        {loginErrorMsg !== "" && (
+          <p className="auth-alert" role="alert">
+            <FiAlertCircle aria-hidden="true" /> {loginErrorMsg}
           </p>
-        </form>
-        <GoogleSignIn text="signin_with" />
-      </div>
-    </section>
+        )}
+        <button className="auth-submit" type="submit" disabled={submitting}>
+          {submitting ? (
+            "Logging in..."
+          ) : (
+            <>
+              Login <FiArrowRight aria-hidden="true" />
+            </>
+          )}
+        </button>
+      </form>
+      <GoogleSignIn text="signin_with" />
+      <p className="auth-switch">
+        Don't have an account?
+        <Link to="/register">Register</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

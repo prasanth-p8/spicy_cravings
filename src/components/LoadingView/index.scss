@@ -1,66 +1,130 @@
 @import "../../App.scss";
 
-.loading-veiw-container {
-  background-image: url("https://i.pinimg.com/originals/a1/27/32/a127323b95837b64ed32d6be9460a0df.gif");
+.loading-view-container {
+  box-sizing: border-box;
   min-height: 100vh;
-  padding: 40px;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  .loading-text-container {
-    margin-top: 40%;
-    margin-left: 20%;
-    font-size: 1.5em;
-    font-weight: 600;
-    span {
-      display: inline-block;
-      margin: 0 0.1em;
-      animation: loading-text-container 2s infinite alternate;
-      @for $i from 0 through 9 {
-        &:nth-child(#{$i + 1}) {
-          animation-delay: #{$i * 0.1}s;
-        }
+  justify-content: center;
+  gap: 18px;
+  padding: 40px 20px;
+  font-family: $primary_font;
+  color: $logo_bg_color;
+  background: radial-gradient(circle at 15% 15%, rgba($spicy_color, 0.1), transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba($cravings_color, 0.16), transparent 45%),
+    #fbf7ef;
+  animation: fadeIn 0.4s ease both;
+  &.loading-view-inline {
+    min-height: 50vh;
+    background: none;
+  }
+}
+
+/* logo inside a spinning spicy ring */
+.loading-spinner {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .loading-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, $spicy_color 200deg, $cravings_color 360deg);
+    // cut the middle out so only a ring is left
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    animation: loading-spin 1s linear infinite;
+  }
+  .loading-logo {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    box-shadow: 0 10px 24px -10px rgba($logo_bg_color, 0.6);
+    animation: loading-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+.loading-text {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  .loading-dots span {
+    display: inline-block;
+    animation: loading-dot 1.2s ease-in-out infinite;
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+/* little row of hopping dishes */
+.loading-food {
+  display: flex;
+  gap: 14px;
+  font-size: 22px;
+  span {
+    animation: loading-hop 1.4s ease-in-out infinite;
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 0.15}s;
       }
     }
   }
-  @media all and (min-width: 500px) {
-    .loading-text-container {
-      margin-top: 25%;
-      margin-left: 10%;
-      font-size: 2em;
-      font-weight: 700;
-    }
-  }
-  @media all and (min-width: 900px) {
-    .loading-text-container {
-      margin-top: 15%;
-      margin-left: 0;
-      font-size: 2.5em;
-      font-weight: 800;
-    }
-  }
 }
 
-@keyframes loading-text-container {
-  0% {
-    opacity: 1;
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loading-pulse {
+  0%,
+  100% {
+    transform: scale(1);
   }
   50% {
-    opacity: 0.5;
+    transform: scale(0.93);
   }
+}
+@keyframes loading-dot {
+  0%,
+  60%,
   100% {
-    opacity: 0;
+    opacity: 0.2;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes loading-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px);
   }
 }
 
-/* ---------- animated look ---------- */
-.loading-veiw-container .loading-text-container span {
-  background: $spicy_gradient;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
+// calmer for people who turn motion down
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner .loading-ring {
+    animation-duration: 2.5s;
+  }
+  .loading-spinner .loading-logo,
+  .loading-food span,
+  .loading-text .loading-dots span {
+    animation: none;
+  }
 }

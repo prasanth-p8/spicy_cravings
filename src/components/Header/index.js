@@ -1,16 +1,28 @@
-import { useState, useContext } from "react";
-import { BsFillMenuButtonWideFill, BsCartCheck } from "react-icons/bs";
-import { FaHamburger, FaHome, FaHistory } from "react-icons/fa";
-import { FaPeopleGroup, FaRegCircleUser } from "react-icons/fa6";
-import { ImLocation2 } from "react-icons/im";
-import { IoMdClose } from "react-icons/io";
+import { useState, useContext, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { IoIosArrowForward } from "react-icons/io";
+import {
+  FiMenu,
+  FiX,
+  FiHome,
+  FiBookOpen,
+  FiShoppingBag,
+  FiInfo,
+  FiUser,
+  FiChevronRight,
+  FiEdit2,
+  FiArrowRight,
+} from "react-icons/fi";
+import { ImLocation2 } from "react-icons/im";
+import { TbReceipt } from "react-icons/tb";
 
 import "./index.scss";
 import CartContext from "../CartContext";
 import UserAvatar from "../UserAvatar";
+import AddressModal, { getTagIcon } from "../AddressModal";
 
+// Tamil Nadu district dropdown, replaced by the delivery address picker below.
+// Kept for reference; it is no longer rendered.
+/*
 const locationList = [
   { id: 0, name: "Ariyalur" },
   { id: 1, name: "Chengalpattu" },
@@ -52,187 +64,271 @@ const locationList = [
   { id: 37, name: "Viluppuram" },
   { id: 38, name: "Virudhunagar" },
 ];
+*/
+
+//pages in the phone menu, in order
+const sidebarLinks = [
+  { to: "/", label: "Home", icon: FiHome, exact: true },
+  { to: "/menu", label: "Menu", icon: FiBookOpen },
+  { to: "/cart", label: "Cart", icon: FiShoppingBag, showCount: true },
+  { to: "/order-history", label: "Order History", icon: TbReceipt },
+  { to: "/about", label: "About Us", icon: FiInfo },
+  { to: "/profile", label: "Profile", icon: FiUser },
+];
 
 const Header = () => {
   const [showSidebar, setShowSidebar] = useState(false);
 
-  const { cart, headerLocation, setHeaderLocation } = useContext(CartContext);
+  const { cart, deliveryAddress, reloadAddresses, openAddressModal } =
+    useContext(CartContext);
 
-  //opening and closing sidebar in medium device toggle funciton
-  const openSidebar = () => {
-    setShowSidebar(!showSidebar);
-  };
+  //show the logged in user's own saved addresses
+  useEffect(() => {
+    reloadAddresses();
+  }, [reloadAddresses]);
+
+  //while the phone menu is open: Esc closes it and the page behind can't scroll
+  useEffect(() => {
+    if (!showSidebar) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setShowSidebar(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showSidebar]);
+
+  const DeliveryTagIcon = deliveryAddress
+    ? getTagIcon(deliveryAddress.tag)
+    : ImLocation2;
+
+  const closeSidebar = () => setShowSidebar(false);
+
+  //number of different dishes in the cart, shown on the Cart links
+  const cartCount = cart.length;
 
   //getting user details from localStorage
   const userDetails = JSON.parse(localStorage.getItem("user_details"));
   const { gender, username, picture } = userDetails;
+  const displayName = username[0].toUpperCase() + username.slice(1);
 
   return (
     <header>
       <div className="header-main-container">
-        <Link to="/">
+        <Link to="/" className="header-brand" aria-label="Spicy Cravings home">
           <img
             src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722442571/restaurant_logo_spicy_craving_fsxrpn.jpg"
             alt="restaurant_logo"
             className="website-logo"
           />
+          <span className="header-brand-name">Spicy Cravings</span>
         </Link>
         <nav className="nav-bar">
-          <div className="location-select-container">
-            <ImLocation2 size={20} fill="#fff" />
-            <select
-              className="location-drop-down-list"
-              onChange={(e) => setHeaderLocation(e.target.value)}
-              value={headerLocation}
-            >
-              {locationList.map((location) => (
-                <option
-                  className="options-list"
-                  key={location.id}
-                  value={location.name}
-                >
-                  {location.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <FaHamburger
-            size={30}
-            fill="#fff"
-            onClick={openSidebar}
-            className="show-hamburger"
-          />
-          <ul className="nav-bar-desktop">
-            <NavLink
-              exact
-              className="desktop-nav-items"
-              activeClassName="active-nav-item"
-              to="/"
-            >
-              Home
-            </NavLink>
-            <NavLink
-              className="desktop-nav-items"
-              activeClassName="active-nav-item"
-              to="/menu"
-            >
-              Menu
-            </NavLink>
-            <NavLink
-              className="desktop-nav-items"
-              activeClassName="active-nav-item"
-              to="/cart"
-            >
-              Cart
-              {cart.length > 0 && (
-                <span key={cart.length} className="cart-item-count">
-                  {cart.length}
-                </span>
+          <button
+            type="button"
+            className="location-select-container delivery-address-button"
+            onClick={() => openAddressModal()}
+            title={deliveryAddress ? deliveryAddress.address : undefined}
+          >
+            <span className="delivery-address-icon" aria-hidden="true">
+              <DeliveryTagIcon size={15} />
+            </span>
+            <span className="delivery-address-text">
+              {deliveryAddress ? (
+                <>
+                  <span className="delivery-address-tag">
+                    {deliveryAddress.tag}
+                  </span>
+                  <span className="delivery-address-line">
+                    {deliveryAddress.address}
+                  </span>
+                </>
+              ) : (
+                <span className="delivery-address-tag">Add address</span>
               )}
-            </NavLink>
-            <Link to="/order-history" className="nav-icon-link">
-              <img
-                src="https://res.cloudinary.com/dlefoxknm/image/upload/v1722360484/history_n5p4fo.png"
-                alt="order-history-icon"
-              />
-            </Link>
-            <Link to="/profile" className="nav-icon-link">
-              <UserAvatar
-                picture={picture}
-                gender={gender}
-                size={40}
-                className="avatar-navbar-icon"
-              />
-            </Link>
+            </span>
+          </button>
+          <ul className="nav-bar-desktop">
+            <li>
+              <NavLink
+                exact
+                className="desktop-nav-items"
+                activeClassName="active-nav-item"
+                to="/"
+              >
+                Home
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className="desktop-nav-items"
+                activeClassName="active-nav-item"
+                to="/menu"
+              >
+                Menu
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className="desktop-nav-items"
+                activeClassName="active-nav-item"
+                to="/about"
+              >
+                About Us
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                className="desktop-nav-items"
+                activeClassName="active-nav-item"
+                to="/cart"
+              >
+                Cart
+                {cartCount > 0 && (
+                  <span key={cartCount} className="cart-item-count">
+                    {cartCount}
+                  </span>
+                )}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/order-history"
+                className="desktop-nav-items nav-orders-link"
+                activeClassName="active-nav-item"
+                title="Order history"
+              >
+                <TbReceipt aria-hidden="true" />
+                Orders
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/profile"
+                className="nav-avatar-link"
+                activeClassName="active-nav-icon"
+                title="Profile"
+                aria-label="Profile"
+              >
+                <UserAvatar
+                  picture={picture}
+                  gender={gender}
+                  size={38}
+                  className="avatar-navbar-icon"
+                />
+              </NavLink>
+            </li>
           </ul>
+          <button
+            type="button"
+            className="show-hamburger"
+            onClick={() => setShowSidebar(true)}
+            aria-label="Open menu"
+            aria-expanded={showSidebar}
+            aria-controls="header-sidebar"
+          >
+            <FiMenu />
+            {cartCount > 0 && (
+              <span className="hamburger-cart-dot" aria-hidden="true" />
+            )}
+          </button>
         </nav>
       </div>
       <div
         className={`sidebar-backdrop ${showSidebar ? "show-backdrop" : ""}`}
-        onClick={openSidebar}
+        onClick={closeSidebar}
+        aria-hidden="true"
       />
-      <div className={`sidebar-container ${showSidebar ? "show-sidebar" : ""}`}>
-        <IoMdClose className="close-button" onClick={openSidebar} />
-        <div className="sidebar-user-container">
-          <UserAvatar
-            picture={picture}
-            gender={gender}
-            size={80}
-            className="sidebar-avatar"
-          />
-          <p>{username[0].toUpperCase() + username.slice(1)}</p>
+      <aside
+        id="header-sidebar"
+        className={`sidebar-container ${showSidebar ? "show-sidebar" : ""}`}
+        aria-label="Menu"
+        aria-hidden={!showSidebar}
+        inert={showSidebar ? undefined : ""}
+      >
+        <div className="sidebar-top">
+          <button
+            type="button"
+            className="close-button"
+            onClick={closeSidebar}
+            aria-label="Close menu"
+          >
+            <FiX />
+          </button>
+          <Link to="/profile" className="sidebar-user-container" onClick={closeSidebar}>
+            <UserAvatar
+              picture={picture}
+              gender={gender}
+              size={64}
+              className="sidebar-avatar"
+            />
+            <span className="sidebar-user-text">
+              <span className="sidebar-greeting">Hi there,</span>
+              <span className="sidebar-username">{displayName}</span>
+              <span className="sidebar-profile-link">
+                View profile <FiChevronRight aria-hidden="true" />
+              </span>
+            </span>
+          </Link>
         </div>
+        <button
+          type="button"
+          className="sidebar-address"
+          onClick={() => {
+            closeSidebar();
+            openAddressModal();
+          }}
+        >
+          <span className="sidebar-address-icon" aria-hidden="true">
+            <DeliveryTagIcon />
+          </span>
+          <span className="sidebar-address-text">
+            <span className="sidebar-address-label">
+              {deliveryAddress
+                ? `Delivering to ${deliveryAddress.tag}`
+                : "No delivery address yet"}
+            </span>
+            <span className="sidebar-address-line">
+              {deliveryAddress ? deliveryAddress.address : "Add one to order"}
+            </span>
+          </span>
+          <FiEdit2 className="sidebar-address-edit" aria-hidden="true" />
+        </button>
         <ul className="sidebar-menu-items">
-          <Link to="/" className="sidebar-item">
-            <div className="sidebar-item-left">
-              <div className="sidebar-logo-icon-container">
-                <FaHome size={25} color="#00000060" />
-              </div>
-              <p className="sidebar-menu-content">Home</p>
-            </div>
-            <IoIosArrowForward size={25} />
-          </Link>
-          <hr className="sidebar-hr-line" />
-          <Link to="/menu" className="sidebar-item">
-            <div className="sidebar-item-left">
-              <div className="sidebar-logo-icon-container">
-                <BsFillMenuButtonWideFill size={22} color="#00000060" />
-              </div>
-              <p className="sidebar-menu-content">Menu</p>
-            </div>
-            <IoIosArrowForward size={25} />
-          </Link>
-          <hr className="sidebar-hr-line" />
-          <Link to="/cart" className="sidebar-item">
-            <div className="sidebar-item-left">
-              <div className="sidebar-logo-icon-container">
-                <BsCartCheck size={24} color="#00000060" />
-              </div>
-              <p className="sidebar-menu-content">
-                Cart{" "}
-                {cart.length > 0 && (
-                  <span key={cart.length} className="cart-item-count">
-                    {cart.length}
-                  </span>
+          {sidebarLinks.map(({ to, label, icon: Icon, exact, showCount }) => (
+            <li key={to}>
+              <NavLink
+                exact={exact}
+                to={to}
+                className="sidebar-item"
+                activeClassName="sidebar-item-active"
+                onClick={closeSidebar}
+              >
+                <span className="sidebar-logo-icon-container" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="sidebar-menu-content">{label}</span>
+                {showCount && cartCount > 0 && (
+                  <span className="cart-item-count">{cartCount}</span>
                 )}
-              </p>
-            </div>
-
-            <IoIosArrowForward size={25} />
-          </Link>
-          <hr className="sidebar-hr-line" />
-          <Link to="/order-history" className="sidebar-item">
-            <div className="sidebar-item-left">
-              <div className="sidebar-logo-icon-container">
-                <FaHistory size={24} color="#00000060" />
-              </div>
-              <p className="sidebar-menu-content">Order History</p>
-            </div>
-            <IoIosArrowForward size={25} />
-          </Link>
-          <hr className="sidebar-hr-line" />
-          <Link to="/about" className="sidebar-item">
-            <div className="sidebar-item-left">
-              <div className="sidebar-logo-icon-container">
-                <FaPeopleGroup size={25} color="#00000060" />
-              </div>
-              <p className="sidebar-menu-content">About us</p>
-            </div>
-            <IoIosArrowForward size={25} />
-          </Link>
-          <hr className="sidebar-hr-line" />
-          <Link to="/profile" className="sidebar-item">
-            <div className="sidebar-item-left">
-              <div className="sidebar-logo-icon-container">
-                <FaRegCircleUser size={25} color="#00000060" />
-              </div>
-              <p className="sidebar-menu-content">Profile</p>
-            </div>
-            <IoIosArrowForward size={25} />
-          </Link>
-          <hr className="sidebar-hr-line" />
+                <FiChevronRight className="sidebar-item-arrow" aria-hidden="true" />
+              </NavLink>
+            </li>
+          ))}
         </ul>
-      </div>
+        <Link to="/menu" className="sidebar-cta" onClick={closeSidebar}>
+          <span>
+            <span className="sidebar-cta-title">Hungry? 🌶️</span>
+            <span className="sidebar-cta-text">Order your favourites now</span>
+          </span>
+          <FiArrowRight aria-hidden="true" />
+        </Link>
+      </aside>
+      <AddressModal />
     </header>
   );
 };
