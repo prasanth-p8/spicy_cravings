@@ -1,21 +1,69 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import CartContext, { formatDeliveryAddress } from "../CartContext";
 import { getTagIcon } from "../AddressModal";
-import { FiX } from "react-icons/fi";
+import {
+  FiX,
+  FiCheckCircle,
+  FiChevronRight,
+  FiChevronDown,
+} from "react-icons/fi";
 import {
   TbShoppingCartShare,
   TbReceipt,
   TbMapPinPlus,
   TbDiscount,
   TbChecklist,
+  TbRosetteDiscount,
 } from "react-icons/tb";
 import "./index.scss";
 import { API_URL } from "../../config";
 
+/* the coupon rules come from the server (GET /coupons); these work out the
+   saving the same way the server does when the order is placed */
+
+//rupees off the item total: whole rupees, never more than the bill
+const getCouponDiscount = (coupon, itemTotal) => {
+  let discount =
+    coupon.type === "percent"
+      ? Math.floor((itemTotal * coupon.value) / 100)
+      : coupon.value;
+  if (coupon.maxDiscount !== null && coupon.maxDiscount !== undefined) {
+    discount = Math.min(discount, coupon.maxDiscount);
+  }
+  return Math.max(0, Math.min(discount, itemTotal));
+};
+
+//why a coupon can't be used right now, or null when it can
+const getCouponProblem = (coupon, itemTotal) => {
+  if (!coupon.available) return "Already used on an earlier order";
+  if (itemTotal < coupon.minOrder) {
+    return `Add ₹${coupon.minOrder - itemTotal} more to unlock`;
+  }
+  return null;
+};
+
+//handling and delivery charges; replaced by the server's values (GET /fees)
+//when they load. Delivery is free when the item total is above freeDeliveryAbove.
+const defaultFees = { handlingFee: 20, deliveryFee: 30, freeDeliveryAbove: 149 };
+
+//big text on the coupon's ticket, eg: "50% OFF" or "₹200 OFF"
+const getCouponBadge = (coupon) =>
+  coupon.type === "percent" ? `${coupon.value}% OFF` : `₹${coupon.value} OFF`;
+
 function CartSummary({ showOrderResponse }) {
   const [couponStatus, setCouponStatus] = useState(true);
   const [couponCode, setCouponCode] = useState("");
+  //coupons offered to this user, and whether they loaded ("loading", "ready", "error")
+  const [coupons, setCoupons] = useState([]);
+  const [couponsStatus, setCouponsStatus] = useState("loading");
+  const [appliedCode, setAppliedCode] = useState(null);
+  //the reason shown under the coupon field when a code can't be used
+  const [couponMessage, setCouponMessage] = useState("");
+  const [showCoupons, setShowCoupons] = useState(false);
+  const [fees, setFees] = useState(defaultFees);
+  //the bill breakdown under "To pay" is open
+  const [showBill, setShowBill] = useState(false);
   const [orderConformation, setOrderConformation] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState("");
@@ -39,18 +87,161 @@ function CartSummary({ showOrderResponse }) {
     totalCartQuantities += item.quantity;
   });
 
-  //checking applied coupon is valid or not (no coupons are live yet, so
-  //any code entered is reported as invalid)
+  const loadCoupons = useCallback(async () => {
+    setCouponsStatus("loading");
+    try {
+      const response = await fetch(`${API_URL}/coupons`, {
+        headers: { authorization: `Bearer ${Cookies.get("jwt_token")}` },
+      });
+      if (!response.ok) throw new Error(await response.text());
+      setCoupons(await response.json());
+      setCouponsStatus("ready");
+    } catch (error) {
+      setCouponsStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCoupons();
+  }, [loadCoupons]);
+
+  const loadFees = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/fees`);
+      if (response.ok) setFees({ ...defaultFees, ...(await response.json()) });
+    } catch (error) {
+      //keep the default fees
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFees();
+  }, [loadFees]);
+
+  const appliedCoupon =
+    coupons.find((coupon) => coupon.code === appliedCode) || null;
+  const appliedProblem = appliedCoupon
+    ? getCouponProblem(appliedCoupon, totalCartPrice)
+    : null;
+  const discount =
+    appliedCoupon && !appliedProblem
+      ? getCouponDiscount(appliedCoupon, totalCartPrice)
+      : 0;
+  const handlingFee = fees.handlingFee;
+  const freeDelivery = totalCartPrice > fees.freeDeliveryAbove;
+  const deliveryFee = freeDelivery ? 0 : fees.deliveryFee;
+  const amountToPay = totalCartPrice - discount + handlingFee + deliveryFee;
+
+  //item price, coupon, fees and the total, line by line
+  const renderBillDetails = (className = "") => (
+    <dl className={`bill-details ${className}`}>
+      <div className="bill-row">
+        <dt>Item total</dt>
+        <dd>&#8377; {totalCartPrice}</dd>
+      </div>
+      {discount > 0 && (
+        <div className="bill-row bill-row-discount">
+          <dt>Coupon discount ({appliedCoupon.code})</dt>
+          <dd>&minus; &#8377; {discount}</dd>
+        </div>
+      )}
+      <div className="bill-row">
+        <dt>Handling fee</dt>
+        <dd>&#8377; {handlingFee}</dd>
+      </div>
+      <div className="bill-row">
+        <dt>
+          Delivery fee
+          {!freeDelivery && (
+            <span className="bill-hint">
+              Add &#8377; {fees.freeDeliveryAbove + 1 - totalCartPrice} more
+              for free delivery
+            </span>
+          )}
+        </dt>
+        <dd>
+          {freeDelivery ? (
+            <>
+              <s className="bill-free-before">&#8377; {fees.deliveryFee}</s>
+              <span className="bill-free">FREE</span>
+            </>
+          ) : (
+            <>&#8377; {deliveryFee}</>
+          )}
+        </dd>
+      </div>
+      <div className="bill-row bill-row-total">
+        <dt>Total to pay</dt>
+        <dd>&#8377; {amountToPay}</dd>
+      </div>
+    </dl>
+  );
+
+  //the cart changed and the applied coupon no longer fits: take it off and say why
+  useEffect(() => {
+    if (appliedCoupon && appliedProblem) {
+      setAppliedCode(null);
+      setCouponStatus(false);
+      setCouponMessage(`${appliedCoupon.code} was removed. ${appliedProblem}.`);
+    }
+  }, [appliedCoupon, appliedProblem]);
+
+  const applyCoupon = (coupon) => {
+    const problem = getCouponProblem(coupon, totalCartPrice);
+    if (problem) {
+      setCouponStatus(false);
+      setCouponMessage(`${problem}.`);
+      return false;
+    }
+    setAppliedCode(coupon.code);
+    setCouponCode("");
+    setCouponStatus(true);
+    setCouponMessage("");
+    setShowCoupons(false);
+    return true;
+  };
+
+  //a typed code: check it against the coupons on offer
   const checkCouponStatus = () => {
-    if (couponCode.trim() === "") return;
-    setCouponStatus(false);
+    const code = couponCode.trim().toUpperCase();
+    if (code === "") return;
+    if (couponsStatus !== "ready") {
+      setCouponStatus(false);
+      setCouponMessage("Couldn't check coupons right now. Please try again.");
+      loadCoupons();
+      return;
+    }
+    const coupon = coupons.find((each) => each.code === code);
+    if (!coupon) {
+      setCouponStatus(false);
+      setCouponMessage("Invalid coupon. Please check the code and try again.");
+      return;
+    }
+    applyCoupon(coupon);
+  };
+
+  const removeCoupon = () => {
+    setAppliedCode(null);
+    setCouponStatus(true);
+    setCouponMessage("");
   };
 
   //typing a new code clears the "invalid" message
   const changeCouponCode = (event) => {
     setCouponCode(event.target.value);
     setCouponStatus(true);
+    setCouponMessage("");
   };
+
+  //Esc closes the coupon list
+  useEffect(() => {
+    if (!showCoupons) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setShowCoupons(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showCoupons]);
 
   //placing and canceling order conformation popup button toggle
   const toggleOrderConformation = () => {
@@ -85,7 +276,10 @@ function CartSummary({ showOrderResponse }) {
     const url = `${API_URL}/cart`;
     const orderDetails = {
       items: cart.length,
-      total_price_amount: totalCartPrice,
+      total_price_amount: amountToPay,
+      //the server refuses the order if its bill comes to a different amount
+      expected_total: amountToPay,
+      coupon_code: appliedCoupon ? appliedCoupon.code : null,
       cart_items: cart.map((item) => ({
         id: item.id,
         itemName: item.itemName,
@@ -108,6 +302,13 @@ function CartSummary({ showOrderResponse }) {
 
     try {
       const response = await fetch(url, options);
+      if (response.status === 400 || response.status === 409) {
+        //eg: the coupon can't be used, or the bill changed; the server says why
+        setOrderError(await response.text());
+        loadCoupons();
+        loadFees();
+        return;
+      }
       if (!response.ok) {
         throw new Error(await response.text());
       }
@@ -118,6 +319,9 @@ function CartSummary({ showOrderResponse }) {
       setOrderConformation(false);
       showOrderResponse(order_id);
       setCart([]);
+      setAppliedCode(null);
+      //a once-per-user coupon is used up now
+      loadCoupons();
     } catch (error) {
       setOrderError("Could not place your order. Please try again.");
     } finally {
@@ -151,6 +355,24 @@ function CartSummary({ showOrderResponse }) {
           </div>
         </dl>
         <div className="coupon-code-container">
+          {appliedCoupon && discount > 0 ? (
+            <div className="coupon-applied" role="status">
+              <FiCheckCircle className="coupon-applied-icon" aria-hidden="true" />
+              <div className="coupon-applied-text">
+                <p className="coupon-applied-code">{appliedCoupon.code} applied</p>
+                <p className="coupon-applied-saving">
+                  You save &#8377; {discount} on this order
+                </p>
+              </div>
+              <button
+                type="button"
+                className="coupon-applied-remove"
+                onClick={removeCoupon}
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
           <div
             className={`coupon-code-field ${
               couponStatus ? "" : "coupon-invalid"
@@ -175,16 +397,153 @@ function CartSummary({ showOrderResponse }) {
               Apply
             </button>
           </div>
-          {!couponStatus && (
+          )}
+          {!couponStatus && couponMessage && (
             <p className="coupon-status" role="alert">
-              Invalid coupon. Please check the code and try again.
+              {couponMessage}
             </p>
           )}
+          <button
+            type="button"
+            className="view-coupons-button"
+            onClick={() => setShowCoupons(true)}
+            aria-haspopup="dialog"
+          >
+            <TbRosetteDiscount aria-hidden="true" />
+            <span>View coupons</span>
+            {couponsStatus === "ready" && (
+              <span className="view-coupons-count">
+                {
+                  coupons.filter(
+                    (coupon) => !getCouponProblem(coupon, totalCartPrice)
+                  ).length
+                }{" "}
+                available
+              </span>
+            )}
+            <FiChevronRight className="view-coupons-arrow" aria-hidden="true" />
+          </button>
         </div>
-        <div className="summary-total">
-          <span>To pay</span>
-          <span className="summary-total-amount">&#8377; {totalCartPrice}</span>
-        </div>
+        <button
+          type="button"
+          className={`summary-total ${showBill ? "open" : ""}`}
+          onClick={() => setShowBill(!showBill)}
+          aria-expanded={showBill}
+          aria-controls="bill-details"
+        >
+          <span className="summary-total-label">
+            To pay
+            <span className="summary-total-toggle">
+              {showBill ? "Hide bill details" : "View bill details"}
+              <FiChevronDown aria-hidden="true" />
+            </span>
+          </span>
+          <span className="summary-total-amount">&#8377; {amountToPay}</span>
+        </button>
+        {showBill && (
+          <div id="bill-details" className="summary-bill">
+            {renderBillDetails()}
+          </div>
+        )}
+        {showCoupons && (
+          <div
+            className="coupon-sheet-backdrop"
+            onClick={(event) =>
+              event.target === event.currentTarget && setShowCoupons(false)
+            }
+          >
+            <div
+              className="coupon-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="coupon-sheet-title"
+            >
+              <div className="coupon-sheet-header">
+                <h2 id="coupon-sheet-title">
+                  <TbRosetteDiscount aria-hidden="true" /> Coupons for you
+                </h2>
+                <button
+                  type="button"
+                  className="coupon-sheet-close"
+                  onClick={() => setShowCoupons(false)}
+                  aria-label="Close coupons"
+                >
+                  <FiX />
+                </button>
+              </div>
+              <p className="coupon-sheet-subtitle">
+                Your item total is &#8377; {totalCartPrice}. One coupon per order.
+              </p>
+              {couponsStatus === "loading" && (
+                <p className="coupon-sheet-note">Loading coupons...</p>
+              )}
+              {couponsStatus === "error" && (
+                <p className="coupon-sheet-note">
+                  Couldn't load coupons.{" "}
+                  <button type="button" onClick={loadCoupons}>
+                    Try again
+                  </button>
+                </p>
+              )}
+              {couponsStatus === "ready" && (
+                <ul className="coupon-list">
+                  {coupons.map((coupon) => {
+                    const problem = getCouponProblem(coupon, totalCartPrice);
+                    const saving = getCouponDiscount(coupon, totalCartPrice);
+                    const isApplied = appliedCode === coupon.code;
+                    return (
+                      <li
+                        key={coupon.code}
+                        className={`coupon-ticket ${
+                          problem ? "coupon-ticket-locked" : ""
+                        } ${isApplied ? "coupon-ticket-applied" : ""}`}
+                      >
+                        <div className="coupon-ticket-badge">
+                          <span>{getCouponBadge(coupon)}</span>
+                        </div>
+                        <div className="coupon-ticket-body">
+                          <div className="coupon-ticket-top">
+                            <span className="coupon-ticket-code">
+                              {coupon.code}
+                            </span>
+                            {isApplied ? (
+                              <span className="coupon-ticket-applied-label">
+                                <FiCheckCircle aria-hidden="true" /> Applied
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="coupon-ticket-apply"
+                                onClick={() => applyCoupon(coupon)}
+                                disabled={Boolean(problem)}
+                                aria-label={`Apply ${coupon.code}`}
+                              >
+                                Apply
+                              </button>
+                            )}
+                          </div>
+                          <p className="coupon-ticket-title">{coupon.title}</p>
+                          <p className="coupon-ticket-description">
+                            {coupon.description}
+                          </p>
+                          <p
+                            className={`coupon-ticket-result ${
+                              problem ? "locked" : ""
+                            }`}
+                          >
+                            {problem
+                              ? problem
+                              : `You save ₹${saving} on this order`}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
         <button
           type="button"
           className="summary-address"
@@ -227,7 +586,7 @@ function CartSummary({ showOrderResponse }) {
         >
           <TbShoppingCartShare size={24} />
           <span>Place Order</span>
-          <span className="place-order-amount">&#8377; {totalCartPrice}</span>
+          <span className="place-order-amount">&#8377; {amountToPay}</span>
         </button>
         {orderConformation && (
           <div
@@ -318,9 +677,10 @@ function CartSummary({ showOrderResponse }) {
                   </p>
                 </div>
                 <p className="order-confirm-total-amount">
-                  &#8377; {totalCartPrice}
+                  &#8377; {amountToPay}
                 </p>
               </div>
+              {renderBillDetails("order-confirm-bill")}
               <div className="order-delivery-address">
                 {deliveryAddress ? (
                   <>
@@ -379,7 +739,7 @@ function CartSummary({ showOrderResponse }) {
                     <>
                       Confirm order
                       <span className="conform-button-amount">
-                        &#8377; {totalCartPrice}
+                        &#8377; {amountToPay}
                       </span>
                     </>
                   )}

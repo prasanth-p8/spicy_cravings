@@ -23,6 +23,7 @@ import "./index.scss";
 import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
 import { API_URL } from "../../config";
+import { endSession, isSessionRejected } from "../../session";
 import UserAvatar from "../UserAvatar";
 import CartContext from "../CartContext";
 import { getTagIcon } from "../AddressModal";
@@ -82,8 +83,11 @@ function Profile(props) {
   const {
     savedAddresses,
     deliveryAddress,
+    addressStatus,
+    addressError,
     selectAddress,
     removeAddress,
+    reloadAddresses,
     openAddressModal,
   } = useContext(CartContext);
 
@@ -128,8 +132,18 @@ function Profile(props) {
       return;
     }
 
+    if (isSessionRejected(response)) {
+      endSession(props.history);
+      return;
+    }
     if (response.ok) {
-      const responseData = await response.json();
+      //an empty answer means the logged-in account no longer exists
+      const text = await response.text();
+      if (text === "") {
+        endSession(props.history);
+        return;
+      }
+      const responseData = JSON.parse(text);
 
       setApiStatus({
         status: apiConstants.success,
@@ -147,6 +161,8 @@ function Profile(props) {
   useEffect(() => {
     displayProfileContent();
     loadOrderStats();
+    //load once when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   //order totals shown along the bottom of the profile banner
@@ -199,7 +215,25 @@ function Profile(props) {
           <FiPlus aria-hidden="true" /> Add address
         </button>
       </div>
-      {savedAddresses.length === 0 ? (
+      {addressError && (
+        <p className="profile-address-error" role="alert">
+          {addressError}
+        </p>
+      )}
+      {addressStatus === "loading" ? (
+        <p className="profile-muted">Loading your addresses...</p>
+      ) : addressStatus === "error" ? (
+        <p className="profile-muted">
+          Couldn't load your addresses.{" "}
+          <button
+            type="button"
+            className="profile-link"
+            onClick={() => reloadAddresses(true)}
+          >
+            Try again
+          </button>
+        </p>
+      ) : savedAddresses.length === 0 ? (
         <p className="profile-muted">
           No saved addresses yet. Add one to get your food delivered faster.
         </p>
@@ -232,7 +266,7 @@ function Profile(props) {
                       <button
                         type="button"
                         className="primary"
-                        onClick={() => selectAddress(each.id)}
+                        onClick={() => selectAddress(each.id).catch(() => {})}
                       >
                         Deliver here
                       </button>
@@ -268,8 +302,9 @@ function Profile(props) {
                       deliveryAddress={deliveryAddress}
                       onCancel={() => setConfirmDeleteId(null)}
                       onConfirm={() => {
-                        removeAddress(each.id);
                         setConfirmDeleteId(null);
+                        //a failure puts the address back and shows why above
+                        removeAddress(each.id).catch(() => {});
                       }}
                     />
                   )}
@@ -387,7 +422,7 @@ function Profile(props) {
                   <h3 id="logoutHeading">Leaving so soon?</h3>
                   <p id="logoutText" className="logout-popup-text">
                     Are you sure you want to logout? You'll need to sign in
-                    again to order. Your saved addresses stay on this device.
+                    again to order. Your saved addresses stay in your account.
                   </p>
                   <div className="logout-popup-button">
                     <button

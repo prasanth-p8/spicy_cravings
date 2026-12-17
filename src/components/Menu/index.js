@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useHistory, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
 import ReactSlider from "../MenuSlider";
 import { getMenuDescription } from "../../menuDescriptions";
@@ -22,6 +22,7 @@ import "./index.scss";
 import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
 import { API_URL } from "../../config";
+import { endSession, isSessionRejected } from "../../session";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -33,6 +34,7 @@ const apiConstants = {
 function Menu() {
   //the Home page can open the menu with one category already picked
   const location = useLocation();
+  const history = useHistory();
   const [apiStatus, setApiStatus] = useState({
     status: apiConstants.initial,
     data: null,
@@ -102,6 +104,10 @@ function Menu() {
     }
     if (requestId !== latestRequest.current) return;
 
+    if (isSessionRejected(response)) {
+      endSession(history);
+      return;
+    }
     if (response.ok) {
       const responseData = await response.json();
       if (requestId !== latestRequest.current) return;

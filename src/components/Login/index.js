@@ -140,6 +140,15 @@ function Login(props) {
             <p className="auth-field-error">Enter your password</p>
           )}
         </div>
+        {loginErrorMsg === "" &&
+          props.location &&
+          props.location.state &&
+          props.location.state.sessionEnded && (
+            <p className="auth-alert auth-alert-info" role="status">
+              <FiAlertCircle aria-hidden="true" /> Your session has ended.
+              Please log in again.
+            </p>
+          )}
         {loginErrorMsg !== "" && (
           <p className="auth-alert" role="alert">
             <FiAlertCircle aria-hidden="true" /> {loginErrorMsg}

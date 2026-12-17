@@ -341,6 +341,14 @@
   }
 }
 
+//a calm note, eg: after the saved login has ended
+.auth-alert.auth-alert-info {
+  background: rgba($cravings_color, 0.1);
+  border-color: rgba($cravings_color, 0.4);
+  color: darken($cravings_color, 22%);
+  animation: fadeInDown 0.35s ease both;
+}
+
 .auth-submit {
   @include gradient-button;
   display: flex;

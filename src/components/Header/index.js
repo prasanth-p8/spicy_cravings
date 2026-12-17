@@ -69,10 +69,10 @@ const locationList = [
 //pages in the phone menu, in order
 const sidebarLinks = [
   { to: "/", label: "Home", icon: FiHome, exact: true },
+  { to: "/about", label: "About Us", icon: FiInfo },
   { to: "/menu", label: "Menu", icon: FiBookOpen },
   { to: "/cart", label: "Cart", icon: FiShoppingBag, showCount: true },
   { to: "/order-history", label: "Order History", icon: TbReceipt },
-  { to: "/about", label: "About Us", icon: FiInfo },
   { to: "/profile", label: "Profile", icon: FiUser },
 ];
 
@@ -167,18 +167,18 @@ const Header = () => {
               <NavLink
                 className="desktop-nav-items"
                 activeClassName="active-nav-item"
-                to="/menu"
+                to="/about"
               >
-                Menu
+                About Us
               </NavLink>
             </li>
             <li>
               <NavLink
                 className="desktop-nav-items"
                 activeClassName="active-nav-item"
-                to="/about"
+                to="/menu"
               >
-                About Us
+                Menu
               </NavLink>
             </li>
             <li>

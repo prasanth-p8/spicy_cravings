@@ -1,25 +1,55 @@
-import { createContext, useCallback, useState } from "react";
+import { createContext, useCallback, useRef, useState } from "react";
+import Cookies from "js-cookie";
+import { API_URL } from "../../config";
 
 const CartContext = createContext([]);
 
-//saved addresses are kept in localStorage, separately for each user
-const getStorageKey = () => {
-  const userDetails = JSON.parse(localStorage.getItem("user_details"));
-  return userDetails && userDetails.username
-    ? `saved_addresses_${userDetails.username}`
-    : "saved_addresses";
+const emptyBook = { addresses: [], selectedId: null };
+
+const getUsername = () => {
+  try {
+    const userDetails = JSON.parse(localStorage.getItem("user_details"));
+    return userDetails && userDetails.username ? userDetails.username : null;
+  } catch (error) {
+    return null;
+  }
 };
 
-const loadAddressBook = () => {
+//where older versions of the site kept addresses in the browser
+const legacyStorageKey = (username) => `saved_addresses_${username}`;
+
+const readLegacyBook = (username) => {
   try {
-    const stored = JSON.parse(localStorage.getItem(getStorageKey()));
-    if (stored && Array.isArray(stored.addresses)) {
+    const stored = JSON.parse(localStorage.getItem(legacyStorageKey(username)));
+    if (stored && Array.isArray(stored.addresses) && stored.addresses.length > 0) {
       return stored;
     }
   } catch (error) {
-    //ignore a broken entry and start with an empty address book
+    //a broken entry has nothing worth moving
   }
-  return { addresses: [], selectedId: null };
+  return null;
+};
+
+//calls the address API as the logged-in user; resolves to the address book
+const addressRequest = async (path, method = "GET", body) => {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `Bearer ${Cookies.get("jwt_token")}`,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (error) {
+    throw new Error("Could not reach the server. Please try again.");
+  }
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || "Something went wrong. Please try again.");
+  }
+  return response.json();
 };
 
 //the text sent with an order, eg: "Home: 12 Gandhi Street, Chennai (13.08270, 80.27070)"
@@ -35,10 +65,17 @@ export const formatDeliveryAddress = (address) => {
 export const CartProvider = ({ children }) => {
   //initial values for the cart content component
   const [cart, setCart] = useState([]);
-  const [addressBook, setAddressBook] = useState(() => ({
-    key: getStorageKey(),
-    ...loadAddressBook(),
-  }));
+  //saved addresses come from the database, separately for each user.
+  //owner: whose book this is; status: "idle", "loading", "ready" or "error"
+  const [addressBook, setAddressBook] = useState({
+    owner: null,
+    status: "idle",
+    ...emptyBook,
+  });
+  //latest book, so optimistic changes can be undone when a request fails
+  const bookRef = useRef(addressBook);
+  bookRef.current = addressBook;
+  const [addressError, setAddressError] = useState("");
   const [showAddressModal, setShowAddressModal] = useState(false);
   //what the address popup opens on: null (the list), { type: "add" } or { type: "edit", id }
   const [addressModalRequest, setAddressModalRequest] = useState(null);
@@ -48,60 +85,107 @@ export const CartProvider = ({ children }) => {
     setShowAddressModal(true);
   };
 
+  const applyBook = (owner, book) =>
+    setAddressBook({
+      owner,
+      status: "ready",
+      addresses: book.addresses,
+      selectedId: book.selectedId,
+    });
+
   //the address book belongs to whoever is logged in: the header calls this on
-  //every page so a different user never sees the previous user's addresses
-  const reloadAddresses = useCallback(() => {
-    const key = getStorageKey();
-    setAddressBook((current) =>
-      current.key === key ? current : { key, ...loadAddressBook() }
-    );
+  //every page. It loads once per user, so a different user never sees the
+  //previous user's addresses and page changes don't refetch.
+  const reloadAddresses = useCallback(async (force = false) => {
+    const owner = getUsername();
+    const current = bookRef.current;
+    if (!owner) {
+      setAddressBook({ owner: null, status: "idle", ...emptyBook });
+      return;
+    }
+    if (
+      !force &&
+      current.owner === owner &&
+      (current.status === "ready" || current.status === "loading")
+    ) {
+      return;
+    }
+    setAddressBook({ owner, status: "loading", ...emptyBook });
+    try {
+      let book = await addressRequest("/addresses");
+      //first visit after the move to the database: bring along addresses
+      //this browser saved before, then forget the browser copy
+      const legacy = readLegacyBook(owner);
+      if (legacy) {
+        if (book.addresses.length === 0) {
+          book = await addressRequest("/addresses/import", "POST", legacy);
+        }
+        localStorage.removeItem(legacyStorageKey(owner));
+      }
+      if (getUsername() === owner) applyBook(owner, book);
+    } catch (error) {
+      if (getUsername() === owner) {
+        setAddressBook({ owner, status: "error", ...emptyBook });
+      }
+    }
   }, []);
 
-  const saveAddressBook = (book) => {
-    const key = getStorageKey();
-    setAddressBook({ key, ...book });
-    localStorage.setItem(key, JSON.stringify(book));
-  };
-
-  const { addresses, selectedId } = addressBook;
+  const { addresses, selectedId, status: addressStatus } = addressBook;
   const deliveryAddress =
     addresses.find((address) => address.id === selectedId) || null;
 
-  //add a new address and make it the delivery address
-  const addAddress = (address) => {
-    const newAddress = { ...address, id: Date.now().toString() };
-    saveAddressBook({
-      addresses: [...addresses, newAddress],
-      selectedId: newAddress.id,
-    });
+  //runs a change on the server and shows its result. With "optimistic" the
+  //screen changes first and goes back if the server refuses.
+  const changeAddresses = async (request, optimistic) => {
+    const owner = getUsername();
+    const before = bookRef.current;
+    setAddressError("");
+    if (optimistic) {
+      setAddressBook({ ...before, ...optimistic(before) });
+    }
+    try {
+      const book = await request();
+      if (getUsername() === owner) applyBook(owner, book);
+      return book;
+    } catch (error) {
+      if (optimistic && getUsername() === owner) setAddressBook(before);
+      setAddressError(error.message);
+      throw error;
+    }
   };
 
-  const selectAddress = (id) => {
-    saveAddressBook({ addresses, selectedId: id });
-  };
+  //add a new address and make it the delivery address
+  const addAddress = (address) =>
+    changeAddresses(() => addressRequest("/addresses", "POST", address));
 
   //change a saved address in place and make it the delivery address
-  const updateAddress = (id, changes) => {
-    saveAddressBook({
-      addresses: addresses.map((address) =>
-        address.id === id ? { ...address, ...changes, id } : address
-      ),
-      selectedId: id,
-    });
-  };
+  const updateAddress = (id, changes) =>
+    changeAddresses(() =>
+      addressRequest(`/addresses/${id}`, "PUT", changes)
+    );
 
-  const removeAddress = (id) => {
-    const remaining = addresses.filter((address) => address.id !== id);
-    saveAddressBook({
-      addresses: remaining,
-      selectedId:
-        selectedId === id
-          ? remaining.length > 0
-            ? remaining[0].id
-            : null
-          : selectedId,
-    });
-  };
+  const selectAddress = (id) =>
+    changeAddresses(
+      () => addressRequest(`/addresses/${id}/select`, "PUT"),
+      () => ({ selectedId: id })
+    );
+
+  const removeAddress = (id) =>
+    changeAddresses(
+      () => addressRequest(`/addresses/${id}`, "DELETE"),
+      (book) => {
+        const remaining = book.addresses.filter((address) => address.id !== id);
+        return {
+          addresses: remaining,
+          selectedId:
+            book.selectedId === id
+              ? remaining.length > 0
+                ? remaining[0].id
+                : null
+              : book.selectedId,
+        };
+      }
+    );
 
   return (
     <CartContext.Provider
@@ -110,6 +194,9 @@ export const CartProvider = ({ children }) => {
         setCart,
         savedAddresses: addresses,
         deliveryAddress,
+        addressStatus,
+        addressError,
+        clearAddressError: () => setAddressError(""),
         addAddress,
         selectAddress,
         updateAddress,

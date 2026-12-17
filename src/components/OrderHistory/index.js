@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import Cookies from "js-cookie";
 import { format } from "date-fns";
 import { FiChevronDown, FiClock, FiShoppingBag } from "react-icons/fi";
@@ -11,6 +11,7 @@ import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
 import "./index.scss";
 import { API_URL } from "../../config";
+import { endSession, isSessionRejected } from "../../session";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -49,6 +50,7 @@ const parseLocation = (location) => {
 };
 
 function OrderHistory() {
+  const history = useHistory();
   const [apiStatus, setApiStatus] = useState({
     status: apiConstants.initial,
     data: null,
@@ -82,6 +84,10 @@ function OrderHistory() {
 
     try {
       const response = await fetch(url, options);
+      if (isSessionRejected(response)) {
+        endSession(history);
+        return;
+      }
       if (!response.ok) {
         throw new Error(await response.text());
       }
@@ -92,6 +98,10 @@ function OrderHistory() {
         orderPlaced: order.order_placed,
         location: order.location,
         totalAmount: order.total_amount,
+        couponCode: order.coupon_code || null,
+        discount: order.discount || 0,
+        handlingFee: order.handling_fee || 0,
+        deliveryFee: order.delivery_fee || 0,
         cartItems: order.cart_items.map((item) => ({
           id: item.id,
           itemName: item.itemName,
@@ -116,6 +126,8 @@ function OrderHistory() {
 
   useEffect(() => {
     getOrderHistory();
+    //load once when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const renderNoOrderHistory = () => (
@@ -134,7 +146,17 @@ function OrderHistory() {
   );
 
   const renderOrderCard = (order, index) => {
-    const { orderId, orderPlaced, location, totalAmount, cartItems } = order;
+    const {
+      orderId,
+      orderPlaced,
+      location,
+      totalAmount,
+      couponCode,
+      discount,
+      handlingFee,
+      deliveryFee,
+      cartItems,
+    } = order;
 
     let totalQuantity = 0;
     let itemsTotal = 0;
@@ -227,9 +249,23 @@ function OrderHistory() {
             {cartItems.length} {cartItems.length === 1 ? "dish" : "dishes"} ·{" "}
             {totalQuantity} {totalQuantity === 1 ? "item" : "items"}
           </p>
+          {discount > 0 && (
+            <p className="order-coupon">
+              {couponCode} · saved &#8377; {discount}
+            </p>
+          )}
           <p className="order-total">
             Total paid <span>&#8377; {totalAmount ?? itemsTotal}</span>
           </p>
+          {/* orders placed since fees were added: how the total adds up */}
+          {handlingFee > 0 && (
+            <p className="order-bill-line">
+              Items &#8377; {itemsTotal}
+              {discount > 0 && <> &minus; coupon &#8377; {discount}</>} + handling
+              &#8377; {handlingFee} + delivery{" "}
+              {deliveryFee > 0 ? <>&#8377; {deliveryFee}</> : "FREE"}
+            </p>
+          )}
         </div>
       </li>
     );

@@ -86,14 +86,50 @@
     }
   }
 
+  //"To pay": tap to open the bill breakdown
   .summary-total {
+    width: 100%;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     padding: 14px 0 16px;
+    border: none;
     border-top: 1px dashed rgba($logo_bg_color, 0.2);
+    background: none;
+    color: inherit;
+    font-family: inherit;
     font-size: 17px;
     font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+    .summary-total-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .summary-total-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: darken($cravings_color, 12%);
+      font-family: $input_font;
+      font-size: 12.5px;
+      font-weight: 700;
+      svg {
+        transition: transform 0.25s $ease_out;
+      }
+    }
+    &:hover .summary-total-toggle {
+      text-decoration: underline;
+    }
+    &.open .summary-total-toggle svg {
+      transform: rotate(180deg);
+    }
     .summary-total-amount {
       font-size: 28px;
       background: $spicy_gradient;
@@ -228,6 +264,120 @@
     color: $spicy_color;
     font-family: $input_font;
     font-size: 13px;
+  }
+
+  //a coupon is on: green card in place of the code field
+  .coupon-applied {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 8px 8px 8px 12px;
+    border: 1.5px solid rgba($theme_color, 0.45);
+    border-radius: 14px;
+    background: rgba($theme_color, 0.08);
+    animation: popIn 0.35s $ease_spring both;
+    .coupon-applied-icon {
+      flex-shrink: 0;
+      font-size: 20px;
+      color: $theme_color;
+    }
+    .coupon-applied-text {
+      flex-grow: 1;
+      min-width: 0;
+      p {
+        margin: 0;
+      }
+    }
+    .coupon-applied-code {
+      color: $logo_bg_color;
+      font-family: $primary_font;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .coupon-applied-saving {
+      color: darken($theme_color, 6%);
+      font-family: $input_font;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .coupon-applied-remove {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: $spicy_color;
+      font-family: $primary_font;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      &:hover {
+        background: rgba($spicy_color, 0.08);
+      }
+      &:focus-visible {
+        outline: 2px solid $spicy_color;
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  .view-coupons-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 12px;
+    background: rgba($cravings_color, 0.1);
+    color: $logo_bg_color;
+    font-family: $primary_font;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    svg {
+      flex-shrink: 0;
+      font-size: 19px;
+      color: darken($cravings_color, 8%);
+    }
+    .view-coupons-count {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: darken($cravings_color, 18%);
+      font-size: 12px;
+    }
+    .view-coupons-arrow {
+      margin-left: 0;
+      font-size: 17px;
+      transition: transform 0.2s ease;
+    }
+    > span:first-of-type + .view-coupons-arrow {
+      margin-left: auto;
+    }
+    &:hover {
+      background: rgba($cravings_color, 0.18);
+      .view-coupons-arrow {
+        transform: translateX(3px);
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+
+  .summary-bill {
+    margin: -6px 0 16px;
+    padding: 4px 14px;
+    border-radius: 14px;
+    background: rgba($cravings_color, 0.07);
+    animation: fadeInDown 0.25s $ease_out both;
   }
 
   .place-order-button {
@@ -558,6 +708,337 @@
     padding: 24px 16px 16px;
     .cart-order-conformation-buttons .cancel-button {
       padding: 0 14px;
+    }
+  }
+}
+
+/* ---------- coupon list ---------- */
+
+.coupon-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba($logo_bg_color, 0.55);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s ease both;
+}
+
+.coupon-sheet {
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px 16px 24px;
+  border-radius: 22px 22px 0 0;
+  background: #fffaf0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+  animation: fadeInUp 0.3s $ease_out both;
+
+  .coupon-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: $logo_bg_color;
+      font-family: $primary_font;
+      font-size: 20px;
+      svg {
+        color: $spicy_color;
+      }
+    }
+  }
+  .coupon-sheet-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba($logo_bg_color, 0.06);
+    color: $logo_bg_color;
+    font-size: 18px;
+    cursor: pointer;
+    &:hover {
+      background: rgba($spicy_color, 0.1);
+      color: $spicy_color;
+    }
+  }
+  .coupon-sheet-subtitle,
+  .coupon-sheet-note {
+    margin: 4px 0 14px;
+    color: rgba($logo_bg_color, 0.6);
+    font-family: $input_font;
+    font-size: 13px;
+    button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: $spicy_color;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+}
+
+.coupon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+//ticket: coloured stub on the left, punched notches, dashed tear line
+.coupon-ticket {
+  position: relative;
+  display: flex;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba($logo_bg_color, 0.08);
+  animation: fadeInUp 0.35s $ease_out both;
+  &:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .coupon-ticket-badge {
+    position: relative;
+    flex-shrink: 0;
+    width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px 0 0 16px;
+    background: $spicy_gradient;
+    border-right: 2px dashed #fff;
+    span {
+      transform: rotate(-90deg);
+      white-space: nowrap;
+      color: #fff;
+      font-family: $primary_font;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    //the notches
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      right: -9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fffaf0;
+    }
+    &::before {
+      top: -8px;
+    }
+    &::after {
+      bottom: -8px;
+    }
+  }
+
+  .coupon-ticket-body {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 12px 14px 12px 16px;
+    p {
+      margin: 0;
+    }
+  }
+  .coupon-ticket-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .coupon-ticket-code {
+    padding: 3px 8px;
+    border: 1.5px dashed rgba($cravings_color, 0.9);
+    border-radius: 8px;
+    background: rgba($cravings_color, 0.08);
+    color: $logo_bg_color;
+    font-family: $primary_font;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .coupon-ticket-apply {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 9px;
+    background: $logo_bg_color;
+    color: #fff;
+    font-family: $primary_font;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    &:hover:not(:disabled) {
+      background: $spicy_color;
+    }
+    &:disabled {
+      background: rgba($logo_bg_color, 0.15);
+      color: rgba($logo_bg_color, 0.45);
+      cursor: not-allowed;
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+  .coupon-ticket-applied-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: $theme_color;
+    font-family: $primary_font;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .coupon-ticket-title {
+    margin-top: 8px !important;
+    color: $logo_bg_color;
+    font-family: $primary_font;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .coupon-ticket-description {
+    margin-top: 2px !important;
+    color: rgba($logo_bg_color, 0.65);
+    font-family: $input_font;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .coupon-ticket-result {
+    margin-top: 8px !important;
+    padding-top: 8px;
+    border-top: 1px dashed rgba($logo_bg_color, 0.12);
+    color: darken($theme_color, 4%);
+    font-family: $input_font;
+    font-size: 12.5px;
+    font-weight: 700;
+    &.locked {
+      color: rgba($spicy_color, 0.85);
+    }
+  }
+
+  &.coupon-ticket-locked {
+    .coupon-ticket-badge {
+      background: linear-gradient(135deg, #b9b9b9, #8f8f8f);
+    }
+    .coupon-ticket-title,
+    .coupon-ticket-code {
+      opacity: 0.6;
+    }
+  }
+  &.coupon-ticket-applied {
+    box-shadow: 0 0 0 2px $theme_color, 0 4px 14px rgba($theme_color, 0.15);
+  }
+}
+
+@media all and (min-width: 600px) {
+  .coupon-sheet-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+  .coupon-sheet {
+    max-width: 460px;
+    border-radius: 22px;
+    padding: 24px 22px;
+    animation: popIn 0.3s $ease_spring both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coupon-sheet,
+  .coupon-sheet-backdrop,
+  .coupon-ticket,
+  .cart-summary-detail-container .coupon-applied {
+    animation: none;
+  }
+}
+
+/* ---------- bill breakdown (cart summary and confirmation) ---------- */
+
+.bill-details {
+  margin: 0;
+  .bill-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    font-family: $input_font;
+    font-size: 14px;
+    dt {
+      display: flex;
+      flex-direction: column;
+      color: rgba($logo_bg_color, 0.65);
+    }
+    dd {
+      flex-shrink: 0;
+      margin: 0;
+      color: $logo_bg_color;
+      font-weight: 600;
+    }
+  }
+  .bill-hint {
+    margin-top: 1px;
+    color: darken($cravings_color, 12%);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .bill-row-discount {
+    dt,
+    dd {
+      color: darken($theme_color, 4%);
+      font-weight: 700;
+    }
+  }
+  .bill-free-before {
+    margin-right: 6px;
+    color: rgba($logo_bg_color, 0.4);
+    font-weight: 500;
+  }
+  .bill-free {
+    color: $theme_color;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .bill-row-total {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba($logo_bg_color, 0.2);
+    dt,
+    dd {
+      color: $logo_bg_color;
+      font-size: 15px;
+      font-weight: 800;
+    }
+  }
+}
+
+.order-conformation-container {
+  .order-confirm-bill {
+    margin: -6px 0 12px;
+    padding: 2px 14px;
+    border-radius: 12px;
+    background: rgba($logo_bg_color, 0.03);
+    .bill-row {
+      padding: 5px 0;
+      font-size: 13px;
     }
   }
 }

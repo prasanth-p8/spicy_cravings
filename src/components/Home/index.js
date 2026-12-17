@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Cookies from "js-cookie";
-import { Link } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import { MdOutlineDining, MdOutlineDeliveryDining } from "react-icons/md";
 import { IoFastFoodOutline } from "react-icons/io5";
 import { TfiGift } from "react-icons/tfi";
@@ -12,6 +12,7 @@ import FailureView from "../FailureView";
 import LoadingView from "../LoadingView";
 import { menuCategories } from "../MenuSlider";
 import { API_URL } from "../../config";
+import { endSession, isSessionRejected } from "../../session";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -48,6 +49,7 @@ const capitalize = (text) =>
   text ? text[0].toUpperCase() + text.slice(1) : "";
 
 function Home() {
+  const history = useHistory();
   const [apiStatus, setApiStatus] = useState({
     status: apiConstants.initial,
     data: null,
@@ -75,8 +77,18 @@ function Home() {
     try {
       const response = await fetch(url, options);
 
+      if (isSessionRejected(response)) {
+        endSession(history);
+        return;
+      }
       if (response.ok) {
-        const responseData = await response.json();
+        //an empty answer means the logged-in account no longer exists
+        const text = await response.text();
+        if (text === "") {
+          endSession(history);
+          return;
+        }
+        const responseData = JSON.parse(text);
 
         setApiStatus({
           status: apiConstants.success,
@@ -99,6 +111,8 @@ function Home() {
 
   useEffect(() => {
     displayHomeContent();
+    //load once when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   //function to render the success view of home page

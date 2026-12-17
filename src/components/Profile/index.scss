@@ -378,6 +378,16 @@
     font-size: 14px;
     color: rgba($logo_bg_color, 0.55);
   }
+  .profile-address-error {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba($spicy_color, 0.08);
+    color: $spicy_color;
+    font-family: $input_font;
+    font-size: 13px;
+    font-weight: 600;
+  }
 }
 
 .profile-details-list {

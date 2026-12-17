@@ -86,6 +86,8 @@ const AddressModal = () => {
   const [coordinates, setCoordinates] = useState(null);
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState("");
+  //true while an address is being saved to the server
+  const [saving, setSaving] = useState(false);
   //id of the saved address waiting for "Delete" to be confirmed
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
@@ -110,6 +112,7 @@ const AddressModal = () => {
   useEffect(() => {
     if (showAddressModal) {
       setConfirmDeleteId(null);
+      setSaving(false);
       const editTarget =
         addressModalRequest && addressModalRequest.type === "edit"
           ? savedAddresses.find((each) => each.id === addressModalRequest.id)
@@ -168,21 +171,51 @@ const AddressModal = () => {
       lat: position ? position.lat : null,
       lng: position ? position.lng : null,
     };
-    if (editingId) {
-      updateAddress(editingId, details);
-    } else {
-      addAddress(details);
+    //addresses are saved in the database: wait for it, and keep the form
+    //open with the reason if it fails
+    setSaving(true);
+    setMessage("");
+    try {
+      if (editingId) {
+        await updateAddress(editingId, details);
+      } else {
+        await addAddress(details);
+      }
+      closeModal();
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
     }
-    closeModal();
   };
 
-  const chooseAddress = (id) => {
-    selectAddress(id);
-    closeModal();
+  const chooseAddress = async (id) => {
+    setMessage("");
+    try {
+      await selectAddress(id);
+      closeModal();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  const deleteAddress = async (id) => {
+    setConfirmDeleteId(null);
+    setMessage("");
+    try {
+      await removeAddress(id);
+    } catch (error) {
+      setMessage(error.message);
+    }
   };
 
   const renderSavedAddresses = () => (
     <>
+      {message && (
+        <p className="address-message" role="alert">
+          {message}
+        </p>
+      )}
       <ul className="saved-address-list">
         {savedAddresses.map((each) => {
           const TagIcon = getTagIcon(each.tag);
@@ -235,10 +268,7 @@ const AddressModal = () => {
                   addresses={savedAddresses}
                   deliveryAddress={deliveryAddress}
                   onCancel={() => setConfirmDeleteId(null)}
-                  onConfirm={() => {
-                    removeAddress(each.id);
-                    setConfirmDeleteId(null);
-                  }}
+                  onConfirm={() => deleteAddress(each.id)}
                 />
               )}
             </li>
@@ -274,6 +304,7 @@ const AddressModal = () => {
         id="deliveryAddress"
         className="address-input"
         rows={3}
+        maxLength={500}
         placeholder="House / flat no., street, area, city, pincode"
         value={addressText}
         onChange={(e) => setAddressText(e.target.value)}
@@ -307,7 +338,11 @@ const AddressModal = () => {
           onChange={(e) => setCustomTag(e.target.value)}
         />
       )}
-      {message && <p className="address-message">{message}</p>}
+      {message && (
+        <p className="address-message" role="alert">
+          {message}
+        </p>
+      )}
       <p className="address-hint">
         Leave the address empty to use your current location.
       </p>
@@ -324,9 +359,13 @@ const AddressModal = () => {
         <button
           type="submit"
           className="button address-save-button"
-          disabled={locating}
+          disabled={locating || saving}
         >
-          {editingId ? "Update address" : "Save address"}
+          {saving
+            ? "Saving..."
+            : editingId
+            ? "Update address"
+            : "Save address"}
         </button>
       </div>
     </form>

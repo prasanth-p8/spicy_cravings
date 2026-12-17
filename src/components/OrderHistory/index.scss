@@ -248,6 +248,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 12px;
     padding-top: 12px;
@@ -255,6 +256,21 @@
     font-family: $input_font;
     font-size: 13px;
     color: rgba($logo_bg_color, 0.6);
+    .order-bill-line {
+      flex-basis: 100%;
+      margin: -4px 0 0;
+      color: rgba($logo_bg_color, 0.5);
+      font-size: 12px;
+      text-align: right;
+    }
+    .order-coupon {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba($theme_color, 0.1);
+      color: darken($theme_color, 6%);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
     .order-total {
       color: $logo_bg_color;
       font-weight: 600;
