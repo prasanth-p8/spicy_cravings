@@ -155,6 +155,9 @@ function Menu() {
   //useEffect hook is used to reload page after applying any of the filters
   useEffect(() => {
     displayMenuContent();
+    // Refetch only when the filters change; displayMenuContent is recreated
+    // every render, so listing it here would refetch on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [foodCategory, foodLabelFilter]);
 
   //function used to search the menu item when user clicks the search button
