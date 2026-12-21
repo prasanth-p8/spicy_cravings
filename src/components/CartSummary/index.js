@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import CartContext, { formatDeliveryAddress } from "../CartContext";
 import { getTagIcon } from "../AddressModal";
@@ -20,29 +20,9 @@ import "./index.scss";
 import { API_URL } from "../../config";
 import { readServerError } from "../../serverError";
 
-/* the coupon rules come from the server (GET /coupons); these work out the
-   saving the same way the server does when the order is placed */
-
-//rupees off the item total: whole rupees, never more than the bill
-const getCouponDiscount = (coupon, itemTotal) => {
-  let discount =
-    coupon.type === "percent"
-      ? Math.floor((itemTotal * coupon.value) / 100)
-      : coupon.value;
-  if (coupon.maxDiscount !== null && coupon.maxDiscount !== undefined) {
-    discount = Math.min(discount, coupon.maxDiscount);
-  }
-  return Math.max(0, Math.min(discount, itemTotal));
-};
-
-//why a coupon can't be used right now, or null when it can
-const getCouponProblem = (coupon, itemTotal) => {
-  if (!coupon.available) return "Already used on an earlier order";
-  if (itemTotal < coupon.minOrder) {
-    return `Add ₹${coupon.minOrder - itemTotal} more to unlock`;
-  }
-  return null;
-};
+/* coupons come from the server (GET /coupons?item_total=...), each with its
+   saving ("discount") and the reason it can't be used ("problem") worked out
+   for the cart's item total, so the cart never does its own coupon sums */
 
 //handling and delivery charges; replaced by the server's values (GET /fees)
 //when they load. Delivery is free when the item total is above freeDeliveryAbove.
@@ -88,23 +68,41 @@ function CartSummary({ showOrderResponse }) {
     totalCartQuantities += item.quantity;
   });
 
-  const loadCoupons = useCallback(async () => {
-    setCouponsStatus("loading");
+  //the item total the coupon list was worked out for
+  const [couponsTotal, setCouponsTotal] = useState(null);
+
+  //quiet: refresh the sums without showing "loading" (the cart changed)
+  const loadCoupons = useCallback(async (itemTotal, quiet = false) => {
+    if (!quiet) setCouponsStatus("loading");
     try {
-      const response = await fetch(`${API_URL}/coupons`, {
-        headers: { authorization: `Bearer ${Cookies.get("jwt_token")}` },
-      });
+      const response = await fetch(
+        `${API_URL}/coupons?item_total=${itemTotal}`,
+        { headers: { authorization: `Bearer ${Cookies.get("jwt_token")}` } }
+      );
       if (!response.ok) throw new Error(await response.text());
       setCoupons(await response.json());
+      setCouponsTotal(itemTotal);
       setCouponsStatus("ready");
     } catch (error) {
       setCouponsStatus("error");
     }
   }, []);
 
+  //load once, then again shortly after each change to the cart
+  const couponsRequested = useRef(false);
   useEffect(() => {
-    loadCoupons();
-  }, [loadCoupons]);
+    if (!couponsRequested.current) {
+      couponsRequested.current = true;
+      loadCoupons(totalCartPrice);
+      return undefined;
+    }
+    const timer = setTimeout(() => loadCoupons(totalCartPrice, true), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the total changes
+  }, [totalCartPrice, loadCoupons]);
+
+  //the coupon sums match the cart as it is now
+  const couponsFresh = couponsTotal === totalCartPrice;
 
   const loadFees = useCallback(async () => {
     try {
@@ -121,13 +119,13 @@ function CartSummary({ showOrderResponse }) {
 
   const appliedCoupon =
     coupons.find((coupon) => coupon.code === appliedCode) || null;
-  const appliedProblem = appliedCoupon
-    ? getCouponProblem(appliedCoupon, totalCartPrice)
-    : null;
+  //judged once the sums are up to date with the cart
+  const appliedProblem =
+    appliedCoupon && couponsFresh ? appliedCoupon.problem : null;
   const discount =
-    appliedCoupon && !appliedProblem
-      ? getCouponDiscount(appliedCoupon, totalCartPrice)
-      : 0;
+    appliedCoupon && !appliedProblem ? appliedCoupon.discount || 0 : 0;
+  //the total can be trusted: no coupon, or its sums are current
+  const billReady = !appliedCoupon || couponsFresh;
   const handlingFee = fees.handlingFee;
   const freeDelivery = totalCartPrice > fees.freeDeliveryAbove;
   const deliveryFee = freeDelivery ? 0 : fees.deliveryFee;
@@ -188,7 +186,7 @@ function CartSummary({ showOrderResponse }) {
   }, [appliedCoupon, appliedProblem]);
 
   const applyCoupon = (coupon) => {
-    const problem = getCouponProblem(coupon, totalCartPrice);
+    const { problem } = coupon;
     if (problem) {
       setCouponStatus(false);
       setCouponMessage(`${problem}.`);
@@ -209,7 +207,7 @@ function CartSummary({ showOrderResponse }) {
     if (couponsStatus !== "ready") {
       setCouponStatus(false);
       setCouponMessage("Couldn't check coupons right now. Please try again.");
-      loadCoupons();
+      loadCoupons(totalCartPrice);
       return;
     }
     const coupon = coupons.find((each) => each.code === code);
@@ -306,7 +304,7 @@ function CartSummary({ showOrderResponse }) {
       if (response.status === 400 || response.status === 409) {
         //eg: the coupon can't be used, or the bill changed; the server says why
         setOrderError(await readServerError(response));
-        loadCoupons();
+        loadCoupons(totalCartPrice, true);
         loadFees();
         return;
       }
@@ -322,7 +320,7 @@ function CartSummary({ showOrderResponse }) {
       setCart([]);
       setAppliedCode(null);
       //a once-per-user coupon is used up now
-      loadCoupons();
+      loadCoupons(0, true);
     } catch (error) {
       setOrderError("Could not place your order. Please try again.");
     } finally {
@@ -415,9 +413,7 @@ function CartSummary({ showOrderResponse }) {
             {couponsStatus === "ready" && (
               <span className="view-coupons-count">
                 {
-                  coupons.filter(
-                    (coupon) => !getCouponProblem(coupon, totalCartPrice)
-                  ).length
+                  coupons.filter((coupon) => !coupon.problem).length
                 }{" "}
                 available
               </span>
@@ -481,7 +477,7 @@ function CartSummary({ showOrderResponse }) {
               {couponsStatus === "error" && (
                 <p className="coupon-sheet-note">
                   Couldn't load coupons.{" "}
-                  <button type="button" onClick={loadCoupons}>
+                  <button type="button" onClick={() => loadCoupons(totalCartPrice)}>
                     Try again
                   </button>
                 </p>
@@ -489,8 +485,8 @@ function CartSummary({ showOrderResponse }) {
               {couponsStatus === "ready" && (
                 <ul className="coupon-list">
                   {coupons.map((coupon) => {
-                    const problem = getCouponProblem(coupon, totalCartPrice);
-                    const saving = getCouponDiscount(coupon, totalCartPrice);
+                    const { problem } = coupon;
+                    const saving = coupon.discount || 0;
                     const isApplied = appliedCode === coupon.code;
                     return (
                       <li
@@ -732,10 +728,12 @@ function CartSummary({ showOrderResponse }) {
                   type="button"
                   className="conform-button"
                   onClick={placeTheOrder}
-                  disabled={placingOrder}
+                  disabled={placingOrder || !billReady}
                 >
                   {placingOrder ? (
                     "Placing order..."
+                  ) : !billReady ? (
+                    "Updating bill..."
                   ) : (
                     <>
                       Confirm order

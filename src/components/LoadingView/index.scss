@@ -65,6 +65,18 @@
   }
 }
 
+/* shown when the server is slow to answer (it may be waking up) */
+.loading-slow-note {
+  max-width: 340px;
+  margin: 10px 0 0;
+  color: rgba($logo_bg_color, 0.75);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  animation: fadeIn 0.5s ease both;
+}
+
 /* little row of hopping dishes */
 .loading-food {
   display: flex;

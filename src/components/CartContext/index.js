@@ -1,4 +1,4 @@
-import { createContext, useCallback, useRef, useState } from "react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { API_URL } from "../../config";
 import { readServerError } from "../../serverError";
@@ -65,6 +65,61 @@ export const formatDeliveryAddress = (address) => {
 export const CartProvider = ({ children }) => {
   //initial values for the cart content component
   const [cart, setCart] = useState([]);
+  //the cart is saved to the account. cartOwner: whose cart is on screen,
+  //once it has loaded (null before that), so a save never lands on
+  //another account
+  const [cartOwner, setCartOwner] = useState(null);
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+  const cartOwnerRef = useRef(cartOwner);
+  cartOwnerRef.current = cartOwner;
+  const cartLoadingFor = useRef(null);
+
+  //load the logged-in user's saved cart once per user (the header calls this
+  //on every page)
+  const reloadCart = useCallback(async () => {
+    const owner = getUsername();
+    if (!owner) {
+      if (cartOwnerRef.current !== null) {
+        setCart([]);
+        setCartOwner(null);
+      }
+      return;
+    }
+    if (cartOwnerRef.current === owner || cartLoadingFor.current === owner) {
+      return;
+    }
+    cartLoadingFor.current = owner;
+    try {
+      const { items } = await addressRequest("/saved-cart");
+      if (getUsername() !== owner) return;
+      //dishes picked on this page before the saved cart arrived win, unless
+      //they were another account's
+      const keepLocal =
+        cartOwnerRef.current === null && cartRef.current.length > 0;
+      if (!keepLocal) setCart(items);
+      setCartOwner(owner);
+    } catch (error) {
+      //no saved cart: carry on with the cart on screen
+      if (getUsername() === owner) setCartOwner(owner);
+    } finally {
+      cartLoadingFor.current = null;
+    }
+  }, []);
+
+  //save every change, a moment after the last one
+  useEffect(() => {
+    if (!cartOwner || getUsername() !== cartOwner) return undefined;
+    const timer = setTimeout(() => {
+      if (getUsername() !== cartOwner) return;
+      addressRequest("/saved-cart", "PUT", {
+        items: cart.map((item) => ({ id: item.id, quantity: item.quantity })),
+      }).catch(() => {
+        //not saved this time; the next change tries again
+      });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [cart, cartOwner]);
   //saved addresses come from the database, separately for each user.
   //owner: whose book this is; status: "idle", "loading", "ready" or "error"
   const [addressBook, setAddressBook] = useState({
@@ -202,6 +257,7 @@ export const CartProvider = ({ children }) => {
         updateAddress,
         removeAddress,
         reloadAddresses,
+        reloadCart,
         showAddressModal,
         setShowAddressModal,
         openAddressModal,

@@ -1,0 +1,144 @@
+@import "../../App.scss";
+
+/* the profile avatar with its camera button */
+
+.profile-photo {
+  position: relative;
+  flex-shrink: 0;
+  line-height: 0;
+
+  .profile-avatar-icon {
+    object-fit: cover;
+  }
+
+  &.busy .profile-avatar-icon {
+    opacity: 0.55;
+  }
+
+  .profile-photo-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 30px;
+    height: 30px;
+    border: 3px solid rgba(#fff, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: profilePhotoSpin 0.8s linear infinite;
+  }
+
+  .profile-photo-button {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 3px solid $logo_bg_color;
+    border-radius: 50%;
+    background: $spicy_gradient;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s $ease_spring;
+    &:hover:not(:disabled) {
+      transform: scale(1.1);
+    }
+    &:disabled {
+      cursor: progress;
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+
+  .profile-photo-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    min-width: 190px;
+    padding: 6px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+    line-height: normal;
+    animation: fadeInDown 0.2s $ease_out both;
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: none;
+      color: $logo_bg_color;
+      font-family: $input_font;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      &:hover,
+      &:focus-visible {
+        background: rgba($cravings_color, 0.14);
+        outline: none;
+      }
+      &.danger {
+        color: $spicy_color;
+        &:hover,
+        &:focus-visible {
+          background: rgba($spicy_color, 0.08);
+        }
+      }
+    }
+  }
+
+  .profile-photo-input {
+    display: none;
+  }
+}
+
+//the avatar row sits above the stats cards, so the photo menu can open over them
+.profile-hero .profile-user-container {
+  position: relative;
+  z-index: 2;
+}
+
+//a note next to the avatar after uploading or removing a photo
+.profile-photo-message {
+  display: inline-block;
+  margin-top: 8px !important;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: $input_font;
+  font-size: 12.5px;
+  font-weight: 700;
+  animation: fadeInDown 0.3s $ease_out both;
+  &.success {
+    background: rgba($theme_color, 0.22);
+    color: #b9f0b4;
+  }
+  &.error {
+    background: rgba($spicy_color, 0.22);
+    color: #ffc2c0;
+  }
+}
+
+@keyframes profilePhotoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-photo .profile-photo-menu,
+  .profile-photo-message {
+    animation: none;
+  }
+}

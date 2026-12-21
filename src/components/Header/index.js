@@ -79,13 +79,14 @@ const sidebarLinks = [
 const Header = () => {
   const [showSidebar, setShowSidebar] = useState(false);
 
-  const { cart, deliveryAddress, reloadAddresses, openAddressModal } =
+  const { cart, deliveryAddress, reloadAddresses, reloadCart, openAddressModal } =
     useContext(CartContext);
 
   //show the logged in user's own saved addresses
   useEffect(() => {
     reloadAddresses();
-  }, [reloadAddresses]);
+    reloadCart();
+  }, [reloadAddresses, reloadCart]);
 
   //while the phone menu is open: Esc closes it and the page behind can't scroll
   useEffect(() => {

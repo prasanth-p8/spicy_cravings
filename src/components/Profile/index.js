@@ -19,11 +19,11 @@ import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
 import { API_URL } from "../../config";
 import { endSession, isSessionRejected } from "../../session";
-import UserAvatar from "../UserAvatar";
 import CartContext from "../CartContext";
 import { getTagIcon } from "../AddressModal";
 import DeleteAddressConfirm from "../DeleteAddressConfirm";
 import PersonalDetails from "./PersonalDetails";
+import ProfilePhoto from "./ProfilePhoto";
 
 // "rajini" -> "Rajini"; safe for empty values (Google may give no last name).
 const capitalize = (text) =>
@@ -74,6 +74,8 @@ function Profile(props) {
   const [orderStats, setOrderStats] = useState(null);
   //id of the saved address waiting for "Delete" to be confirmed
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  //note after uploading or removing a photo: { type: "success" | "error", text }
+  const [photoMessage, setPhotoMessage] = useState(null);
 
   const {
     savedAddresses,
@@ -348,11 +350,12 @@ function Profile(props) {
         <section className="profile-main-contaier page-enter">
           <div className="profile-hero">
             <div className="profile-user-container">
-              <UserAvatar
+              <ProfilePhoto
                 picture={picture}
                 gender={gender}
-                size={96}
-                className="profile-avatar-icon"
+                onSaved={(profile) => saveDetails(profile, null)}
+                onMessage={setPhotoMessage}
+                onSessionEnded={() => endSession(props.history)}
               />
               <div className="profile-user-details">
                 <p className="profile-hero-greeting">Welcome back,</p>
@@ -363,6 +366,14 @@ function Profile(props) {
                   <span>@{username}</span>
                   <span className="profile-hero-email">{email}</span>
                 </p>
+                {photoMessage && (
+                  <p
+                    className={`profile-photo-message ${photoMessage.type}`}
+                    role={photoMessage.type === "error" ? "alert" : "status"}
+                  >
+                    {photoMessage.text}
+                  </p>
+                )}
               </div>
             </div>
             {renderOrderStats()}

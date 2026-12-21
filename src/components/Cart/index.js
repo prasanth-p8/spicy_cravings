@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import CartContext from "../CartContext";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import CartSummary from "../CartSummary";
 import Header from "../Header";
 import Footer from "../Footer";
@@ -24,6 +24,11 @@ import "./index.scss";
 function Cart() {
   const { cart, setCart } = useContext(CartContext);
   const [orderResponse, setOrderResponse] = useState(false);
+  //"Order again" left out dishes that are off the menu now
+  const location = useLocation();
+  const skippedDishes =
+    (location.state && location.state.skippedDishes) || [];
+  const [showSkipped, setShowSkipped] = useState(true);
 
   const orderPlacedAt = new Date();
 
@@ -99,6 +104,21 @@ function Cart() {
         <h1>
           Your <span>Cart</span>
         </h1>
+        {showSkipped && skippedDishes.length > 0 && cart.length !== 0 && (
+          <p className="cart-skipped-note" role="status">
+            <span>
+              Not on the menu anymore, so left out:{" "}
+              <strong>{skippedDishes.join(", ")}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowSkipped(false)}
+              aria-label="Dismiss"
+            >
+              <FiX />
+            </button>
+          </p>
+        )}
         {cart.length !== 0 && (
           <div className="cart-header-container">
             <Link to="/menu" className="back-to-menu-link">

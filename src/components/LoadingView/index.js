@@ -1,7 +1,9 @@
+import { SLOW_SERVER_NOTE, useSlowNotice } from "../../slowServer";
 import "./index.scss";
 
 //"inline": shown inside a page under the header instead of filling the screen
 function LoadingView({ inline = false, message = "Cooking up something tasty" }) {
+  const slow = useSlowNotice();
   return (
     <div
       className={`loading-view-container ${inline ? "loading-view-inline" : ""}`}
@@ -24,6 +26,7 @@ function LoadingView({ inline = false, message = "Cooking up something tasty" })
           <span>.</span>
         </span>
       </p>
+      {slow && <p className="loading-slow-note">{SLOW_SERVER_NOTE}</p>}
       <div className="loading-food" aria-hidden="true">
         <span>🍕</span>
         <span>🍔</span>

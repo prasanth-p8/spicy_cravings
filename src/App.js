@@ -2,6 +2,7 @@ import { Route, Switch, Redirect } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./components/Login";
 import Register from "./components/Register";
+import ForgotPassword from "./components/ForgotPassword";
 import Home from "./components/Home";
 import About from "./components/About";
 import Menu from "./components/Menu";
@@ -17,6 +18,7 @@ function App() {
       <Switch>
         <Route exact path="/login" component={Login} />
         <Route exact path="/register" component={Register} />
+        <Route exact path="/forgot-password" component={ForgotPassword} />
         <ProtectedRoute exact path="/" component={Home} />
         <ProtectedRoute exact path="/about" component={About} />
         <ProtectedRoute exact path="/menu" component={Menu} />

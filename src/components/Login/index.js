@@ -12,6 +12,7 @@ import {
 
 import { API_URL } from "../../config";
 import { readServerError } from "../../serverError";
+import { SLOW_SERVER_NOTE, useSlowNotice } from "../../slowServer";
 import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
 
@@ -23,6 +24,7 @@ function Login(props) {
   const [loginErrorMsg, setLoginErrorMsg] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const slowServer = useSlowNotice(submitting);
 
   //showing error message if user lose focus on username input element
   const showErrorUsername = () => {
@@ -140,6 +142,9 @@ function Login(props) {
           {errMsgPassword && (
             <p className="auth-field-error">Enter your password</p>
           )}
+          <Link to="/forgot-password" className="auth-forgot-link">
+            Forgot password?
+          </Link>
         </div>
         {loginErrorMsg === "" &&
           props.location &&
@@ -164,6 +169,11 @@ function Login(props) {
             </>
           )}
         </button>
+        {slowServer && (
+          <p className="auth-slow-note" role="status">
+            {SLOW_SERVER_NOTE}
+          </p>
+        )}
       </form>
       <GoogleSignIn text="signin_with" />
       <p className="auth-switch">

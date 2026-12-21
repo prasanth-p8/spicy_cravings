@@ -27,6 +27,50 @@
     }
   }
 
+  // intro line and the menu link under the heading
+  .order-history-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.6s ease 0.1s both;
+    > p {
+      color: rgba($logo_bg_color, 0.6);
+      font-family: $input_font;
+      font-size: 14px;
+    }
+  }
+  .order-history-menu-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: $logo_bg_color;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 16px -6px rgba($logo_bg_color, 0.6);
+    transition: background 0.2s ease, transform 0.2s $ease_out;
+    .order-history-menu-arrow {
+      transition: transform 0.2s $ease_out;
+    }
+    &:hover {
+      background: $spicy_color;
+      transform: translateY(-1px);
+      .order-history-menu-arrow {
+        transform: translateX(3px);
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+
   // two small totals above the list
   .order-history-stats {
     display: grid;
@@ -113,6 +157,41 @@
     .order-number {
       margin: 0;
       font-size: 18px;
+    }
+    .order-status {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: $input_font;
+      font-size: 12.5px;
+      font-weight: 700;
+      svg {
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+      .order-status-eta {
+        font-weight: 500;
+        opacity: 0.85;
+      }
+    }
+    .order-status-preparing {
+      background: rgba($cravings_color, 0.16);
+      color: darken($cravings_color, 18%);
+    }
+    .order-status-on-the-way {
+      background: rgba($spicy_color, 0.1);
+      color: $spicy_color;
+      svg {
+        animation: order-ride 1.2s ease-in-out infinite;
+      }
+    }
+    .order-status-delivered {
+      background: rgba(#448e40, 0.12);
+      color: #3a7a37;
     }
     .order-date {
       display: flex;
@@ -342,5 +421,206 @@
 @media all and (min-width: 900px) {
   .order-history-main-container {
     padding: 110px 0 0;
+  }
+}
+
+/* ---------- order again ---------- */
+
+.order-again-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.order-again-error {
+  margin: 0;
+  color: $spicy_color;
+  font-family: $input_font;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.order-again-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1.5px solid rgba($spicy_color, 0.35);
+  border-radius: 999px;
+  background: rgba($spicy_color, 0.06);
+  color: $spicy_color;
+  font-family: $primary_font;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  svg {
+    transition: transform 0.4s $ease_out;
+  }
+  &:hover:not(:disabled) {
+    background: rgba($spicy_color, 0.12);
+    border-color: $spicy_color;
+    svg {
+      transform: rotate(-200deg);
+    }
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  &:focus-visible {
+    outline: 2px solid $cravings_color;
+    outline-offset: 2px;
+  }
+}
+
+.reorder-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba($logo_bg_color, 0.55);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s ease both;
+}
+.reorder-popup {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 26px 22px 22px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  color: $logo_bg_color;
+  text-align: center;
+  animation: popIn 0.3s $ease_spring both;
+  h2 {
+    margin: 12px 0 6px;
+    font-family: $primary_font;
+    font-size: 21px;
+  }
+  > p {
+    margin: 0;
+    color: rgba($logo_bg_color, 0.7);
+    font-family: $input_font;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+.reorder-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba($logo_bg_color, 0.06);
+  color: $logo_bg_color;
+  font-size: 17px;
+  cursor: pointer;
+  &:hover {
+    background: rgba($spicy_color, 0.1);
+    color: $spicy_color;
+  }
+}
+.reorder-popup-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba($cravings_color, 0.16);
+  color: darken($cravings_color, 10%);
+  font-size: 26px;
+}
+.reorder-popup-list {
+  margin: 14px 0 0;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba($cravings_color, 0.08);
+  list-style: none;
+  text-align: left;
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    font-family: $input_font;
+    font-size: 13.5px;
+    span:last-child {
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    & + li {
+      border-top: 1px dashed rgba($logo_bg_color, 0.12);
+    }
+  }
+}
+.reorder-popup .reorder-popup-missing {
+  margin-top: 10px;
+  color: $spicy_color;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.reorder-popup-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  button {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    font-family: $primary_font;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+  .reorder-keep {
+    border: 1.5px solid rgba($logo_bg_color, 0.15);
+    background: #fff;
+    color: $logo_bg_color;
+    &:hover {
+      background: rgba($logo_bg_color, 0.05);
+    }
+  }
+  .reorder-replace {
+    @include gradient-button;
+    border: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reorder-popup,
+  .reorder-popup-backdrop {
+    animation: none;
+  }
+}
+
+@keyframes order-ride {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-status-on-the-way svg {
+    animation: none;
   }
 }

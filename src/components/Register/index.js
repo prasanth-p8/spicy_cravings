@@ -12,6 +12,7 @@ import {
 } from "react-icons/fi";
 import { API_URL } from "../../config";
 import { readServerError } from "../../serverError";
+import { SLOW_SERVER_NOTE, useSlowNotice } from "../../slowServer";
 import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
 import { genderOptions } from "../../gender";
@@ -66,6 +67,7 @@ function Register(props) {
   const [errMsg, setErrMsg] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const slowServer = useSlowNotice(submitting);
 
   const errors = validate(values);
   const errorFor = (name) => (touched[name] ? errors[name] : "");
@@ -270,6 +272,11 @@ function Register(props) {
             </>
           )}
         </button>
+        {slowServer && (
+          <p className="auth-slow-note" role="status">
+            {SLOW_SERVER_NOTE}
+          </p>
+        )}
       </form>
       <GoogleSignIn text="signup_with" />
       <p className="auth-switch">

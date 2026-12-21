@@ -643,3 +643,37 @@
     }
   }
 }
+
+/* "Order again" note: dishes left out because they're off the menu */
+.cart-main-container .cart-skipped-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 820px;
+  margin: 0 auto 14px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba($cravings_color, 0.45);
+  background: rgba($cravings_color, 0.12);
+  color: darken($cravings_color, 24%);
+  font-family: $input_font;
+  font-size: 14px;
+  animation: fadeInDown 0.35s ease both;
+  button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    &:hover {
+      background: rgba($cravings_color, 0.2);
+    }
+  }
+}

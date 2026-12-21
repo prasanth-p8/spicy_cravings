@@ -349,6 +349,46 @@
   animation: fadeInDown 0.35s ease both;
 }
 
+//a happy note, eg: the password is changed
+.auth-alert.auth-alert-success {
+  margin: 14px 0 16px;
+  background: rgba(#448e40, 0.1);
+  border-color: rgba(#448e40, 0.35);
+  color: #3a7a37;
+  animation: fadeInDown 0.35s ease both;
+}
+
+// .auth-page p resets margins, so these need the page class to win
+.auth-page .auth-slow-note {
+  margin: 10px 0 0;
+  color: rgba($logo_bg_color, 0.65);
+  font-family: $input_font;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+//"Forgot password?" under the password field
+.auth-forgot-link {
+  display: block;
+  width: fit-content;
+  margin: 8px 0 0 auto;
+  color: $spicy_color;
+  font-family: $input_font;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+//a link styled as the big submit button
+.auth-link-button {
+  text-decoration: none;
+  color: #fff;
+}
+
 .auth-submit {
   @include gradient-button;
   display: flex;
@@ -380,11 +420,21 @@
   font-family: $input_font;
   font-size: 14px;
   color: rgba($logo_bg_color, 0.65);
-  a {
+  svg {
+    margin-right: 4px;
+    vertical-align: -2px;
+  }
+  a,
+  .auth-text-button {
     margin-left: 4px;
+    padding: 0;
+    border: none;
+    background: none;
     color: $spicy_color;
+    font: inherit;
     font-weight: 700;
     text-decoration: none;
+    cursor: pointer;
     &:hover {
       text-decoration: underline;
     }
