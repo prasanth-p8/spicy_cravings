@@ -11,6 +11,7 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import { API_URL } from "../../config";
+import { readServerError } from "../../serverError";
 import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
 import { genderOptions } from "../../gender";
@@ -115,7 +116,7 @@ function Register(props) {
         history.replace("/login");
         return;
       }
-      setErrMsg(await response.text());
+      setErrMsg(await readServerError(response));
     } catch (error) {
       setErrMsg("Could not reach the server. Please try again.");
     }

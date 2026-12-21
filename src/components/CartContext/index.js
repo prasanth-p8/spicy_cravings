@@ -1,6 +1,7 @@
 import { createContext, useCallback, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { API_URL } from "../../config";
+import { readServerError } from "../../serverError";
 
 const CartContext = createContext([]);
 
@@ -46,8 +47,7 @@ const addressRequest = async (path, method = "GET", body) => {
     throw new Error("Could not reach the server. Please try again.");
   }
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || "Something went wrong. Please try again.");
+    throw new Error(await readServerError(response));
   }
   return response.json();
 };

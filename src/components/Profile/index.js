@@ -8,11 +8,6 @@ import {
   FaTrashAlt,
   FaMapMarkedAlt,
   FaCheckCircle,
-  FaUser,
-  FaEnvelope,
-  FaVenusMars,
-  FaLock,
-  FaAt,
 } from "react-icons/fa";
 import { FiLogOut, FiChevronRight, FiPlus } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
@@ -27,8 +22,8 @@ import { endSession, isSessionRejected } from "../../session";
 import UserAvatar from "../UserAvatar";
 import CartContext from "../CartContext";
 import { getTagIcon } from "../AddressModal";
-import { getGenderLabel } from "../../gender";
 import DeleteAddressConfirm from "../DeleteAddressConfirm";
+import PersonalDetails from "./PersonalDetails";
 
 // "rajini" -> "Rajini"; safe for empty values (Google may give no last name).
 const capitalize = (text) =>
@@ -321,6 +316,25 @@ function Profile(props) {
     const { data } = apiStatus;
     const { username, firstname, lastname, email, gender, picture } = data;
 
+    //edited details are back from the server: show them everywhere. A new
+    //username comes with a new login token, since logins carry the username.
+    const saveDetails = (profile, jwtToken) => {
+      if (jwtToken) {
+        Cookies.set("jwt_token", jwtToken, { expires: 30 });
+      }
+      localStorage.setItem(
+        "user_details",
+        JSON.stringify({
+          username: profile.username,
+          gender: profile.gender,
+          picture: profile.picture,
+        })
+      );
+      setApiStatus({ status: apiConstants.success, data: profile });
+      //saved addresses belong to the account, now under its new name
+      if (jwtToken) reloadAddresses(true);
+    };
+
     const logoutUser = () => {
       const { history } = props;
       Cookies.remove("jwt_token");
@@ -354,35 +368,11 @@ function Profile(props) {
             {renderOrderStats()}
           </div>
           <div className="profile-grid">
-          <section className="profile-card profile-details-card">
-            <div className="profile-card-header">
-              <h2>Personal details</h2>
-            </div>
-            <dl className="profile-details-list">
-              {[
-                {
-                  icon: FaUser,
-                  label: "Full name",
-                  value:
-                    `${capitalize(firstname)} ${capitalize(lastname)}`.trim(),
-                },
-                { icon: FaAt, label: "Username", value: username },
-                { icon: FaEnvelope, label: "Email", value: email },
-                { icon: FaVenusMars, label: "Gender", value: getGenderLabel(gender) },
-                { icon: FaLock, label: "Password", value: "•".repeat(10) },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="profile-detail">
-                  <dt>
-                    <span className="profile-detail-icon" aria-hidden="true">
-                      <Icon />
-                    </span>
-                    {label}
-                  </dt>
-                  <dd>{value || "—"}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          <PersonalDetails
+            data={data}
+            onSaved={saveDetails}
+            onSessionEnded={() => endSession(props.history)}
+          />
           {renderSavedAddresses()}
           <section className="profile-card profile-account-card">
             <div className="profile-account-text">

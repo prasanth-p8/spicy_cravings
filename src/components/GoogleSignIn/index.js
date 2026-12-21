@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 
 import "./index.scss";
 import { API_URL } from "../../config";
+import { readServerError } from "../../serverError";
 
 // "Continue with Google" for the Login and Register pages. The first sign-in
 // creates the account, later ones log in to it.
@@ -28,7 +29,7 @@ function GoogleSignIn({ text = "continue_with" }) {
         history.replace("/");
         return;
       }
-      setErrorMsg(await response.text());
+      setErrorMsg(await readServerError(response));
     } catch (e) {
       setErrorMsg("Could not reach the server. Please try again.");
     }

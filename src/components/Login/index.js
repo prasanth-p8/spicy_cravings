@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 
 import { API_URL } from "../../config";
+import { readServerError } from "../../serverError";
 import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
 
@@ -67,7 +68,7 @@ function Login(props) {
         onSubmit(responseData.jwtToken);
         return;
       }
-      setLoginErrorMsg(await response.text());
+      setLoginErrorMsg(await readServerError(response));
     } catch (error) {
       setLoginErrorMsg("Could not reach the server. Please try again.");
     }

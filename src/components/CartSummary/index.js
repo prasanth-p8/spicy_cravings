@@ -18,6 +18,7 @@ import {
 } from "react-icons/tb";
 import "./index.scss";
 import { API_URL } from "../../config";
+import { readServerError } from "../../serverError";
 
 /* the coupon rules come from the server (GET /coupons); these work out the
    saving the same way the server does when the order is placed */
@@ -304,7 +305,7 @@ function CartSummary({ showOrderResponse }) {
       const response = await fetch(url, options);
       if (response.status === 400 || response.status === 409) {
         //eg: the coupon can't be used, or the bill changed; the server says why
-        setOrderError(await response.text());
+        setOrderError(await readServerError(response));
         loadCoupons();
         loadFees();
         return;
