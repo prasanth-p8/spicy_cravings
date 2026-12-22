@@ -1,6 +1,12 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Cookies from "js-cookie";
-import CartContext, { formatDeliveryAddress } from "../CartContext";
+import { clearCart, selectCart } from "../../reducers/cartSlice";
+import {
+  formatDeliveryAddress,
+  openAddressModal,
+  selectDeliveryAddress,
+} from "../../reducers/addressSlice";
 import { getTagIcon } from "../AddressModal";
 import {
   FiX,
@@ -48,8 +54,9 @@ function CartSummary({ showOrderResponse }) {
   const [orderConformation, setOrderConformation] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState("");
-  const { cart, setCart, deliveryAddress, openAddressModal } =
-    useContext(CartContext);
+  const cart = useSelector(selectCart);
+  const deliveryAddress = useSelector(selectDeliveryAddress);
+  const dispatch = useDispatch();
 
   //a newly chosen address clears the "add an address" message
   useEffect(() => {
@@ -265,7 +272,7 @@ function CartSummary({ showOrderResponse }) {
   const placeTheOrder = async () => {
     if (!deliveryAddress) {
       setOrderError("Please add a delivery address first.");
-      openAddressModal();
+      dispatch(openAddressModal());
       return;
     }
     setPlacingOrder(true);
@@ -317,7 +324,7 @@ function CartSummary({ showOrderResponse }) {
       orderPlacedSound.play();
       setOrderConformation(false);
       showOrderResponse(order_id);
-      setCart([]);
+      dispatch(clearCart());
       setAppliedCode(null);
       //a once-per-user coupon is used up now
       loadCoupons(0, true);
@@ -544,7 +551,7 @@ function CartSummary({ showOrderResponse }) {
         <button
           type="button"
           className="summary-address"
-          onClick={() => openAddressModal()}
+          onClick={() => dispatch(openAddressModal())}
         >
           {deliveryAddress ? (
             (() => {
@@ -705,7 +712,7 @@ function CartSummary({ showOrderResponse }) {
                 <button
                   type="button"
                   className="order-delivery-change"
-                  onClick={() => openAddressModal()}
+                  onClick={() => dispatch(openAddressModal())}
                 >
                   {deliveryAddress ? "Change" : "Add address"}
                 </button>

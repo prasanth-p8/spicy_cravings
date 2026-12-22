@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState } from "react";
-import CartContext from "../CartContext";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CartSummary from "../CartSummary";
 import Header from "../Header";
@@ -19,10 +18,18 @@ import { MdOutlineRemoveShoppingCart } from "react-icons/md";
 import { IoClose } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
 import { format } from "date-fns";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  clearCart,
+  removeFromCart,
+  selectCart,
+  updateQuantity,
+} from "../../reducers/cartSlice";
 import "./index.scss";
 
 function Cart() {
-  const { cart, setCart } = useContext(CartContext);
+  const cart = useSelector(selectCart);
+  const dispatch = useDispatch();
   const [orderResponse, setOrderResponse] = useState(false);
   //"Order again" left out dishes that are off the menu now
   const location = useLocation();
@@ -43,38 +50,16 @@ function Cart() {
   const [orderNumber, setOrderNumber] = useState(null);
 
   //remove all items in the cart
-  const removeAllCartItems = () => {
-    setCart([]);
-  };
+  const removeAllCartItems = () => dispatch(clearCart());
 
   //selected item is removed from the cart
-  const removeTheCartItem = (id) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
-  };
+  const removeTheCartItem = (id) => dispatch(removeFromCart(id));
 
-  //increase quantity of a particular item selected in the cart
-  const increaseQuantityCart = (id) => {
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-      )
-    );
-  };
-
-  //decrease quantity of a particular item selected in the cart
-  const decreaseQuantityCart = (id) => {
-    const findItemQuantity = cart.find((item) => item.id === id);
-    console.log(findItemQuantity);
-    if (findItemQuantity.quantity > 1) {
-      setCart((prevCart) =>
-        prevCart.map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
-        )
-      );
-    } else {
-      setCart((prevCart) => prevCart.filter((item) => item.id !== id));
-    }
-  };
+  //change a dish's quantity by +1 or -1; the last one removes the dish
+  const increaseQuantityCart = (id) =>
+    dispatch(updateQuantity({ id, change: 1 }));
+  const decreaseQuantityCart = (id) =>
+    dispatch(updateQuantity({ id, change: -1 }));
 
   //opening the thank you popup card with the placed order number
   const showOrderResponse = (orderId) => {

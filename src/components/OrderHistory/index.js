@@ -1,4 +1,5 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, useHistory } from "react-router-dom";
 import Cookies from "js-cookie";
 import { format } from "date-fns";
@@ -21,7 +22,7 @@ import FailureView from "../FailureView";
 import "./index.scss";
 import { API_URL } from "../../config";
 import { endSession, isSessionRejected } from "../../session";
-import CartContext from "../CartContext";
+import { replaceCart, selectCart } from "../../reducers/cartSlice";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -82,7 +83,8 @@ const parseLocation = (location) => {
 
 function OrderHistory() {
   const history = useHistory();
-  const { cart, setCart } = useContext(CartContext);
+  const cart = useSelector(selectCart);
+  const dispatch = useDispatch();
   //id of the order whose "Order again" is loading the menu
   const [reorderingId, setReorderingId] = useState(null);
   //why "Order again" couldn't fill the cart: { orderId, text }
@@ -188,7 +190,7 @@ function OrderHistory() {
   //fill the cart with a past order's dishes and open it
   //missing: dishes left out because they're off the menu; the cart says so
   const fillCart = (items, missing = []) => {
-    setCart(items);
+    dispatch(replaceCart(items));
     setReplaceRequest(null);
     history.push({ pathname: "/cart", state: { skippedDishes: missing } });
   };

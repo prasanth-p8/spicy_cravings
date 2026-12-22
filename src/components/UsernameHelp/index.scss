@@ -1,0 +1,45 @@
+@import "../../App.scss";
+
+// under the username field: "available", or free names to pick
+.username-ok {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #3a7a37;
+  font-family: $input_font;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.username-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-family: $input_font;
+  font-size: 12px;
+  color: rgba($logo_bg_color, 0.65);
+  button {
+    max-width: 100%;
+    padding: 5px 11px;
+    border: 1.5px solid rgba($cravings_color, 0.5);
+    border-radius: 999px;
+    background: rgba($cravings_color, 0.1);
+    color: $logo_bg_color;
+    font: inherit;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    &:hover {
+      border-color: $cravings_color;
+      background: rgba($cravings_color, 0.22);
+    }
+    &:focus-visible {
+      outline: 2px solid $cravings_color;
+      outline-offset: 2px;
+    }
+  }
+}

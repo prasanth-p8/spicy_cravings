@@ -1,4 +1,5 @@
-import { useState, useContext, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink } from "react-router-dom";
 import {
   FiMenu,
@@ -16,7 +17,12 @@ import { ImLocation2 } from "react-icons/im";
 import { TbReceipt } from "react-icons/tb";
 
 import "./index.scss";
-import CartContext from "../CartContext";
+import { loadCart, selectCart } from "../../reducers/cartSlice";
+import {
+  loadAddresses,
+  openAddressModal,
+  selectDeliveryAddress,
+} from "../../reducers/addressSlice";
 import UserAvatar from "../UserAvatar";
 import AddressModal, { getTagIcon } from "../AddressModal";
 
@@ -79,14 +85,15 @@ const sidebarLinks = [
 const Header = () => {
   const [showSidebar, setShowSidebar] = useState(false);
 
-  const { cart, deliveryAddress, reloadAddresses, reloadCart, openAddressModal } =
-    useContext(CartContext);
+  const cart = useSelector(selectCart);
+  const deliveryAddress = useSelector(selectDeliveryAddress);
+  const dispatch = useDispatch();
 
-  //show the logged in user's own saved addresses
+  //show the logged in user's own saved addresses and cart
   useEffect(() => {
-    reloadAddresses();
-    reloadCart();
-  }, [reloadAddresses, reloadCart]);
+    dispatch(loadAddresses());
+    dispatch(loadCart());
+  }, [dispatch]);
 
   //while the phone menu is open: Esc closes it and the page behind can't scroll
   useEffect(() => {
@@ -132,7 +139,7 @@ const Header = () => {
           <button
             type="button"
             className="location-select-container delivery-address-button"
-            onClick={() => openAddressModal()}
+            onClick={() => dispatch(openAddressModal())}
             title={deliveryAddress ? deliveryAddress.address : undefined}
           >
             <span className="delivery-address-icon" aria-hidden="true">
@@ -281,7 +288,7 @@ const Header = () => {
           className="sidebar-address"
           onClick={() => {
             closeSidebar();
-            openAddressModal();
+            dispatch(openAddressModal());
           }}
         >
           <span className="sidebar-address-icon" aria-hidden="true">

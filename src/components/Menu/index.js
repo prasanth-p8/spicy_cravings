@@ -1,11 +1,10 @@
-import { useState, useEffect, useContext, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useHistory, useLocation } from "react-router-dom";
 import Cookies from "js-cookie";
 import ReactSlider from "../MenuSlider";
 import { getMenuDescription } from "../../menuDescriptions";
 import Header from "../Header";
 import Footer from "../Footer";
-import CartContext from "../CartContext";
 import MenuFoodLabelFilter from "../MenuFoodLabelFilter";
 import { FaStar, FaChevronRight } from "react-icons/fa";
 import { FcClearFilters } from "react-icons/fc";
@@ -23,6 +22,12 @@ import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
 import { API_URL } from "../../config";
 import { endSession, isSessionRejected } from "../../session";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  addToCart,
+  selectCart,
+  updateQuantity,
+} from "../../reducers/cartSlice";
 
 const apiConstants = {
   initial: "INITIAL",
@@ -58,7 +63,8 @@ function Menu() {
     nonVeg: false,
   });
 
-  const { cart, setCart } = useContext(CartContext);
+  const cart = useSelector(selectCart);
+  const dispatch = useDispatch();
 
   //function to get data from backend using fetch method
   const displayMenuContent = async () => {
@@ -155,25 +161,12 @@ function Menu() {
   //add one more of a dish to the cart
   const increaseItemQuantity = (id) => {
     const menuItem = apiStatus.data.find((item) => item.id === id);
-    setCart((prevCart) =>
-      prevCart.some((item) => item.id === id)
-        ? prevCart.map((item) =>
-            item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-          )
-        : [...prevCart, { ...menuItem, quantity: 1 }]
-    );
+    dispatch(addToCart({ ...menuItem, quantity: 1 }));
   };
 
   //take one of a dish out of the cart; the last one removes the dish
   const decreaseItemQuantity = (id) => {
-    setCart((prevCart) =>
-      prevCart.flatMap((item) => {
-        if (item.id !== id) return [item];
-        return item.quantity > 1
-          ? [{ ...item, quantity: item.quantity - 1 }]
-          : [];
-      })
-    );
+    dispatch(updateQuantity({ id, change: -1 }));
   };
 
   //function used to filter the food label using their names

@@ -12,6 +12,8 @@ import {
 import { FiAlertCircle, FiEye, FiEyeOff } from "react-icons/fi";
 import { API_URL } from "../../config";
 import { readServerError } from "../../serverError";
+import { useUsernameCheck } from "../../username";
+import UsernameHelp from "../UsernameHelp";
 import { genderOptions, getGenderLabel } from "../../gender";
 import "./PersonalDetails.scss";
 
@@ -19,18 +21,14 @@ import "./PersonalDetails.scss";
 const capitalize = (text) =>
   text ? text[0].toUpperCase() + text.slice(1) : "";
 
-const USERNAME_PATTERN = /^[A-Za-z0-9_.]{3,30}$/;
-
 //the same checks the server makes, so mistakes show before saving
-const validateDetails = ({ firstname, lastname, username, gender }) => {
+//(usernameProblem comes from useUsernameCheck)
+const validateDetails = ({ firstname, lastname, gender }, usernameProblem) => {
   const errors = {};
   if (firstname.trim() === "") errors.firstname = "Enter your first name";
   else if (firstname.trim().length > 50) errors.firstname = "Up to 50 characters";
   if (lastname.trim().length > 50) errors.lastname = "Up to 50 characters";
-  if (!USERNAME_PATTERN.test(username.trim())) {
-    errors.username =
-      "3 to 30 letters, numbers, dots or underscores, with no spaces";
-  }
+  if (usernameProblem) errors.username = usernameProblem;
   if (!gender) errors.gender = "Choose an option";
   return errors;
 };
@@ -56,7 +54,9 @@ const sendUpdate = async (path, body, onSessionEnded) => {
     throw new Error("");
   }
   if (!response.ok) {
-    throw new Error(await readServerError(response));
+    const error = new Error(await readServerError(response));
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 };
@@ -79,6 +79,12 @@ function PersonalDetails({ data, onSaved, onSessionEnded }) {
     confirm: "",
   });
   const [showPasswords, setShowPasswords] = useState(false);
+  const usernameField = useUsernameCheck({
+    username: form ? form.username : username || "",
+    firstname: form ? form.firstname : "",
+    lastname: form ? form.lastname : "",
+    ownUsername: username || "",
+  });
 
   const startEditing = () => {
     setForm({
@@ -115,7 +121,7 @@ function PersonalDetails({ data, onSaved, onSessionEnded }) {
 
   const saveDetails = async (event) => {
     event.preventDefault();
-    const errors = validateDetails(form);
+    const errors = validateDetails(form, usernameField.problem);
     if (Object.keys(errors).length > 0) {
       setTouched({ firstname: true, lastname: true, username: true, gender: true });
       return;
@@ -138,6 +144,8 @@ function PersonalDetails({ data, onSaved, onSessionEnded }) {
       setNotice("Your details are updated.");
     } catch (error) {
       setServerError(error.message);
+      //taken since it was checked: show the free ones under the field
+      if (error.status === 409) usernameField.recheck();
     } finally {
       setSaving(false);
     }
@@ -242,7 +250,11 @@ function PersonalDetails({ data, onSaved, onSessionEnded }) {
     ) : null;
 
   const renderEditForm = () => {
-    const errors = validateDetails(form);
+    const errors = validateDetails(form, usernameField.problem);
+    //a wrong character or a taken name shows straight away
+    const showUsernameError =
+      errors.username &&
+      (touched.username || form.username.trim().length >= 3);
     const inputProps = (field) => ({
       id: `details-${field}`,
       value: form[field],
@@ -269,9 +281,20 @@ function PersonalDetails({ data, onSaved, onSessionEnded }) {
           <label htmlFor="details-username">Username</label>
           <div className="details-input-prefix">
             <span aria-hidden="true">@</span>
-            <input type="text" maxLength={30} autoComplete="username" {...inputProps("username")} />
+            <input type="text" maxLength={30} autoComplete="username" {...inputProps("username")} aria-invalid={Boolean(showUsernameError)} />
           </div>
-          {fieldError("username", errors)}
+          {showUsernameError && (
+            <p className="details-field-error" id="username-error">
+              {errors.username}
+            </p>
+          )}
+          <UsernameHelp
+            check={usernameField.check}
+            onPick={(name) => {
+              setForm({ ...form, username: name });
+              setServerError("");
+            }}
+          />
           {form.username.trim() !== username && !errors.username && (
             <p className="details-hint">
               You'll log in with the new username from now on.

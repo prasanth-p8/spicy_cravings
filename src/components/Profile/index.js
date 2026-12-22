@@ -1,4 +1,5 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Cookies from "js-cookie";
 import Popup from "reactjs-popup";
@@ -19,7 +20,14 @@ import LoadingView from "../LoadingView";
 import FailureView from "../FailureView";
 import { API_URL } from "../../config";
 import { endSession, isSessionRejected } from "../../session";
-import CartContext from "../CartContext";
+import {
+  loadAddresses,
+  openAddressModal,
+  removeAddress,
+  selectAddress,
+  selectDeliveryAddress,
+  selectSavedAddresses,
+} from "../../reducers/addressSlice";
 import { getTagIcon } from "../AddressModal";
 import DeleteAddressConfirm from "../DeleteAddressConfirm";
 import PersonalDetails from "./PersonalDetails";
@@ -77,16 +85,11 @@ function Profile(props) {
   //note after uploading or removing a photo: { type: "success" | "error", text }
   const [photoMessage, setPhotoMessage] = useState(null);
 
-  const {
-    savedAddresses,
-    deliveryAddress,
-    addressStatus,
-    addressError,
-    selectAddress,
-    removeAddress,
-    reloadAddresses,
-    openAddressModal,
-  } = useContext(CartContext);
+  const savedAddresses = useSelector(selectSavedAddresses);
+  const deliveryAddress = useSelector(selectDeliveryAddress);
+  const addressStatus = useSelector((state) => state.addresses.status);
+  const addressError = useSelector((state) => state.addresses.error);
+  const dispatch = useDispatch();
 
   //the order stats are extra: if they fail, the rest of the profile still shows
   const loadOrderStats = async () => {
@@ -207,7 +210,7 @@ function Profile(props) {
         <button
           type="button"
           className="profile-link"
-          onClick={() => openAddressModal({ type: "add" })}
+          onClick={() => dispatch(openAddressModal({ type: "add" }))}
         >
           <FiPlus aria-hidden="true" /> Add address
         </button>
@@ -225,7 +228,7 @@ function Profile(props) {
           <button
             type="button"
             className="profile-link"
-            onClick={() => reloadAddresses(true)}
+            onClick={() => dispatch(loadAddresses(true))}
           >
             Try again
           </button>
@@ -263,7 +266,9 @@ function Profile(props) {
                       <button
                         type="button"
                         className="primary"
-                        onClick={() => selectAddress(each.id).catch(() => {})}
+                        onClick={() =>
+                          dispatch(selectAddress(each.id)).catch(() => {})
+                        }
                       >
                         Deliver here
                       </button>
@@ -279,7 +284,9 @@ function Profile(props) {
                     )}
                     <button
                       type="button"
-                      onClick={() => openAddressModal({ type: "edit", id: each.id })}
+                      onClick={() =>
+                        dispatch(openAddressModal({ type: "edit", id: each.id }))
+                      }
                     >
                       <FaPen /> Edit
                     </button>
@@ -301,7 +308,7 @@ function Profile(props) {
                       onConfirm={() => {
                         setConfirmDeleteId(null);
                         //a failure puts the address back and shows why above
-                        removeAddress(each.id).catch(() => {});
+                        dispatch(removeAddress(each.id)).catch(() => {});
                       }}
                     />
                   )}
@@ -334,7 +341,7 @@ function Profile(props) {
       );
       setApiStatus({ status: apiConstants.success, data: profile });
       //saved addresses belong to the account, now under its new name
-      if (jwtToken) reloadAddresses(true);
+      if (jwtToken) dispatch(loadAddresses(true));
     };
 
     const logoutUser = () => {

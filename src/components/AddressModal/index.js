@@ -1,4 +1,5 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
   FaHome,
   FaBriefcase,
@@ -8,7 +9,15 @@ import {
 } from "react-icons/fa";
 import { MdMyLocation } from "react-icons/md";
 import { IoMdClose } from "react-icons/io";
-import CartContext from "../CartContext";
+import {
+  addAddress,
+  closeAddressModal,
+  removeAddress,
+  selectAddress,
+  selectDeliveryAddress,
+  selectSavedAddresses,
+  updateAddress,
+} from "../../reducers/addressSlice";
 import DeleteAddressConfirm from "../DeleteAddressConfirm";
 import "./index.scss";
 
@@ -65,17 +74,13 @@ const lookUpAddress = async ({ lat, lng }) => {
 };
 
 const AddressModal = () => {
-  const {
-    savedAddresses,
-    deliveryAddress,
-    addAddress,
-    updateAddress,
-    selectAddress,
-    removeAddress,
-    showAddressModal,
-    setShowAddressModal,
-    addressModalRequest,
-  } = useContext(CartContext);
+  const savedAddresses = useSelector(selectSavedAddresses);
+  const deliveryAddress = useSelector(selectDeliveryAddress);
+  const showAddressModal = useSelector((state) => state.addresses.showModal);
+  const addressModalRequest = useSelector(
+    (state) => state.addresses.modalRequest
+  );
+  const dispatch = useDispatch();
 
   const [showForm, setShowForm] = useState(false);
   //id of the saved address being edited, or null when adding a new one
@@ -130,7 +135,7 @@ const AddressModal = () => {
 
   if (!showAddressModal) return null;
 
-  const closeModal = () => setShowAddressModal(false);
+  const closeModal = () => dispatch(closeAddressModal());
 
   //find the customer and fill in the address for them
   const locateCustomer = async () => {
@@ -177,9 +182,9 @@ const AddressModal = () => {
     setMessage("");
     try {
       if (editingId) {
-        await updateAddress(editingId, details);
+        await dispatch(updateAddress(editingId, details));
       } else {
-        await addAddress(details);
+        await dispatch(addAddress(details));
       }
       closeModal();
     } catch (error) {
@@ -192,7 +197,7 @@ const AddressModal = () => {
   const chooseAddress = async (id) => {
     setMessage("");
     try {
-      await selectAddress(id);
+      await dispatch(selectAddress(id));
       closeModal();
     } catch (error) {
       setMessage(error.message);
@@ -203,7 +208,7 @@ const AddressModal = () => {
     setConfirmDeleteId(null);
     setMessage("");
     try {
-      await removeAddress(id);
+      await dispatch(removeAddress(id));
     } catch (error) {
       setMessage(error.message);
     }

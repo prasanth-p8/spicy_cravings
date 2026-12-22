@@ -13,15 +13,16 @@ import {
 import { API_URL } from "../../config";
 import { readServerError } from "../../serverError";
 import { SLOW_SERVER_NOTE, useSlowNotice } from "../../slowServer";
+import { useUsernameCheck } from "../../username";
 import AuthLayout from "../AuthLayout";
 import GoogleSignIn from "../GoogleSignIn";
+import UsernameHelp from "../UsernameHelp";
 import { genderOptions } from "../../gender";
 
 //the message shown under each field, or "" when it is fine
 const validate = ({
   firstname,
   lastname,
-  username,
   email,
   password,
   rePassword,
@@ -29,7 +30,6 @@ const validate = ({
 }) => ({
   firstname: firstname.trim() === "" ? "Enter your first name" : "",
   lastname: lastname.trim() === "" ? "Enter your last name" : "",
-  username: username.trim() === "" ? "Choose a username" : "",
   email:
     email.trim() === ""
       ? "Enter your email"
@@ -69,8 +69,19 @@ function Register(props) {
   const [submitting, setSubmitting] = useState(false);
   const slowServer = useSlowNotice(submitting);
 
-  const errors = validate(values);
-  const errorFor = (name) => (touched[name] ? errors[name] : "");
+  //the username rules, and whether the name is free
+  const {
+    problem: usernameProblem,
+    check: usernameCheck,
+    recheck: recheckUsername,
+  } = useUsernameCheck(values);
+
+  const errors = { ...validate(values), username: usernameProblem };
+  const errorFor = (name) => {
+    //a wrong character or a taken name shows straight away
+    const showNow = name === "username" && values.username.trim().length >= 3;
+    return touched[name] || showNow ? errors[name] : "";
+  };
 
   const setValue = (name) => (event) =>
     setValues((prev) => ({ ...prev, [name]: event.target.value }));
@@ -118,6 +129,10 @@ function Register(props) {
         history.replace("/login");
         return;
       }
+      if (response.status === 409) {
+        //taken since it was checked: show the free ones under the field
+        await recheckUsername();
+      }
       setErrMsg(await readServerError(response));
     } catch (error) {
       setErrMsg("Could not reach the server. Please try again.");
@@ -134,6 +149,7 @@ function Register(props) {
     placeholder,
     autoComplete,
     hint,
+    help = null,
     passwordToggle = false,
   }) => {
     const error = errorFor(name);
@@ -172,6 +188,7 @@ function Register(props) {
         ) : (
           hint && <p className="auth-hint">{hint}</p>
         )}
+        {help}
       </div>
     );
   };
@@ -205,6 +222,15 @@ function Register(props) {
             icon: FiAtSign,
             placeholder: "Pick a username",
             autoComplete: "username",
+            hint: usernameCheck ? "" : "Letters and numbers only",
+            help: (
+              <UsernameHelp
+                check={usernameCheck}
+                onPick={(name) =>
+                  setValues((prev) => ({ ...prev, username: name }))
+                }
+              />
+            ),
           })}
           {renderField({
             name: "email",
